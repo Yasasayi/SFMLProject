@@ -103,7 +103,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);C:\SFML-3.1.0\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -131,13 +131,19 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Dungeon\Dungeon.cpp" />
     <ClCompile Include="Game\Game.cpp" />
+    <ClCompile Include="Entities\Hero.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Entities\Unit.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Dungeon\Dungeon.h" />
+    <ClInclude Include="Dungeon\Room.h" />
     <ClInclude Include="Entities\Unit.h" />
     <ClInclude Include="Game\Game.h" />
+    <ClInclude Include="Entities\Hero.h" />
+    <ClInclude Include="Game\GameConfig.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
