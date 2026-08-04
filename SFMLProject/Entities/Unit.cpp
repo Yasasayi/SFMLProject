@@ -8,8 +8,8 @@ Unit::Unit(const UnitData& data,
 	const sf::Texture& moveTexture, 
 	const sf::Texture& attackTexture, 
 	sf::Vector2f startPosition) :
-	hp(data.hp), atk(data.atk), def(data.def), attackSpeed(data.attackSpeed), moveSpeed(data.moveSpeed), 
-	idleTexture(&idleTexture), moveTexture(&moveTexture), attackTexture(&attackTexture), sprite(moveTexture), state(State::Move),
+	maxHP(data.hp), hp(data.hp), atk(data.atk), def(data.def), attackSpeed(data.attackSpeed), attackCooldown(0.f), moveSpeed(data.moveSpeed), 
+	idleTexture(&idleTexture), moveTexture(&moveTexture), attackTexture(&attackTexture), sprite(idleTexture), state(State::Idle),
 	position(startPosition), targetPosition(startPosition), currentRoom({ 0, 0 }), targetRoom({ 0, 0 }), 
 	currentFrame(0), animationTimer(0.f)
 {
@@ -27,21 +27,44 @@ void Unit::Render(sf::RenderTarget& target) const
 void Unit::Update(float deltaTime, const Dungeon& dungeon)
 {
 	// Update the unit's state here
-	/*if (IsMoving())
+	if (IsMoving())
 	{
 		SetState(State::Move);
 		UpdateMovement(deltaTime);
 	}
+	else if (IsAttacking())
+	{
+		SetState(State::Attack);
+		UpdateAttack(deltaTime); // Placeholder for attack logic
+	}
 	else
 	{
 		SetState(State::Idle);
-	}*/
-	UpdateMovement(deltaTime);
+	}
+
+	UpdateMovement(deltaTime); // test
 	UpdateAnimation(deltaTime);
+}
+
+void Unit::UpdateAttack(float deltaTime)
+{
+	if (attackCooldown > 0.f)
+	{
+		attackCooldown -= deltaTime;
+		if (attackCooldown < 0.f)
+		{
+			attackCooldown = 0.f;
+		}
+	}
 }
 
 void Unit::TakeDamage(int damage)
 {
+	if (!IsAlive())
+	{
+		return;
+	}
+
 	int calculatedDamage = damage - def;
 	if (calculatedDamage <= 0)
 	{
@@ -53,6 +76,7 @@ void Unit::TakeDamage(int damage)
 	if (hp < 0)
 	{
 		hp = 0;
+		state = State::Dead;
 	}
 }
 
@@ -66,84 +90,9 @@ bool Unit::IsMoving() const
 	return position != targetPosition;
 }
 
-void Unit::UpdateMovement(float deltaTime)
+bool Unit::IsAttacking() const
 {
-	/*if (!IsMoving())
-	{
-		return;
-	}
-
-	sf::Vector2f direction = targetPosition - position;
-	float distance = std::sqrt(direction.x * direction.x + direction.y * direction.y);
-
-	if (distance < 1e-5f)
-	{
-		position = targetPosition;
-		return;
-	}
-
-	direction /= distance;
-	float moveDistance = moveSpeed * deltaTime;
-
-	if (moveDistance >= distance)
-	{
-		position = targetPosition;
-	}
-	else
-	{
-		position += direction * moveDistance;
-	}*/
-	position.x += moveSpeed * deltaTime; // For testing, move right
-	sprite.setPosition(position);
-}
-
-void Unit::UpdateAnimation(float deltaTime)
-{
-	// Update animation logic here
-	int frameCount = 1;
-	float frameDuration = 0.1f;
-
-	switch (state)
-	{
-	case State::Idle:
-		frameCount = Config::HeroAnimation::IdleFrameCount;
-		frameDuration = Config::HeroAnimation::IdleFrameDuration;
-		break;
-	case State::Move:
-		frameCount = Config::HeroAnimation::MoveFrameCount;
-		frameDuration = Config::HeroAnimation::MoveFrameDuration;
-		break;
-	case State::Attack:
-		frameCount = Config::HeroAnimation::AttackFrameCount;
-		frameDuration = Config::HeroAnimation::AttackFrameDuration;
-		break;
-	default:
-		break;
-	}
-
-	if (frameCount <= 1)
-	{
-		return;
-	}
-
-	animationTimer += deltaTime;
-
-	while (animationTimer >= frameDuration)
-	{
-		animationTimer -= frameDuration;
-		++currentFrame;
-
-		if (currentFrame >= frameCount)
-		{
-			currentFrame = 0;
-		}
-	}
-
-	const int frameLeft = currentFrame * Config::HeroAnimation::FrameWidth;
-	sprite.setTextureRect(
-		sf::IntRect(
-			{ frameLeft, 0 }, 
-			{ Config::HeroAnimation::FrameWidth, Config::HeroAnimation::FrameHeight }));
+	return false; // Placeholder for attack logic
 }
 
 void Unit::SetState(State newState)
@@ -167,6 +116,9 @@ void Unit::SetState(State newState)
 		break;
 	case State::Attack:
 		sprite.setTexture(*attackTexture, true);
+		break;
+	case State::Dead:
+		// sprite.setTexture(*deadTexture, true); // Assuming you have a dead texture
 		break;
 	default:
 		break;

@@ -10,17 +10,20 @@ enum class State
 {
 	Idle,
 	Move,
-	Attack
+	Attack,
+	Dead
 };
 
 class Unit
 {
 protected:
 	// stats
+	int maxHP;
 	int hp;
 	int atk;
 	int def;
 	float attackSpeed;
+	float attackCooldown;
 	float moveSpeed;
 	// position
 	sf::Vector2f position;
@@ -36,8 +39,9 @@ protected:
 	int currentFrame;
 	float animationTimer;
 	// update methods
-	void UpdateMovement(float deltaTime);
-	void UpdateAnimation(float deltaTime);
+	virtual void UpdateMovement(float deltaTime) = 0;
+	virtual void UpdateAnimation(float deltaTime) = 0;
+	void UpdateAttack(float deltaTime);
 	// state
 	State state;
 	void SetState(State newState);
@@ -53,9 +57,15 @@ public:
 	virtual void Update(float deltaTime, const Dungeon& dungeon);
 	virtual void Render(sf::RenderTarget& target) const;
 	// getters
+	int GetHP() const;
+	int GetMaxHP() const;
+	int GetAtk() const;
+	int GetDef() const;
 	// other methods
+	bool TryAttack(Unit& target);
 	void TakeDamage(int damage);
 	bool IsAlive() const;
 	bool IsMoving() const;
+	bool IsAttacking() const;
 };
 

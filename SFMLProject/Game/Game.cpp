@@ -65,7 +65,7 @@ void Game::Update(float deltaTime)
 
 			SpawnHero(
 				"adventurer",
-				sf::Vector2f{ 100.f, 300.f }
+				sf::Vector2f{ 1200.f, 360.f }
 			);
 
 			++heroSpawnCount;

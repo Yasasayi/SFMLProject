@@ -138,6 +138,7 @@
     <ClCompile Include="Entities\Hero\Hero.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Entities\Unit.cpp" />
+    <ClCompile Include="Entities\Monster\Monster.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\Texture\TextureManager.cpp" />
   </ItemGroup>
@@ -152,6 +153,7 @@
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Entities\Hero\Hero.h" />
     <ClInclude Include="Game\GameConfig.h" />
+    <ClInclude Include="Entities\Monster\Monster.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Resource\Texture\TextureManager.h" />
     <ClInclude Include="Utils\json.hpp" />
