@@ -2,8 +2,10 @@
 
 #include "Entities/Unit.h"
 
-class Hero : public Unit
+class DarkLord : public Unit
 {
+private:
+public:
 
 };
 

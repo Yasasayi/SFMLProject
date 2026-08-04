@@ -102,7 +102,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir);C:\SFML-3.1.0\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
@@ -120,7 +120,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>C:\SFML-3.1.0\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
@@ -131,19 +131,49 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Entities\DarkLord\DarkLord.cpp" />
     <ClCompile Include="Dungeon\Dungeon.cpp" />
+    <ClCompile Include="Entities\Hero\HeroDataLoader.cpp" />
     <ClCompile Include="Game\Game.cpp" />
-    <ClCompile Include="Entities\Hero.cpp" />
+    <ClCompile Include="Entities\Hero\Hero.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Entities\Unit.cpp" />
+    <ClCompile Include="Resource\ResourceManager.cpp" />
+    <ClCompile Include="Resource\Texture\TextureManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Entities\DarkLord\DarkLord.h" />
     <ClInclude Include="Dungeon\Dungeon.h" />
     <ClInclude Include="Dungeon\Room.h" />
+    <ClInclude Include="Entities\Hero\HeroData.h" />
+    <ClInclude Include="Entities\Hero\HeroDataLoader.h" />
     <ClInclude Include="Entities\Unit.h" />
+    <ClInclude Include="Entities\UnitData.h" />
     <ClInclude Include="Game\Game.h" />
-    <ClInclude Include="Entities\Hero.h" />
+    <ClInclude Include="Entities\Hero\Hero.h" />
     <ClInclude Include="Game\GameConfig.h" />
+    <ClInclude Include="Resource\ResourceManager.h" />
+    <ClInclude Include="Resource\Texture\TextureManager.h" />
+    <ClInclude Include="Utils\json.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="assets\hero\adventurer\adventurer_01.png" />
+    <Image Include="assets\hero\adventurer\adventurer_02.png" />
+    <Image Include="assets\hero\adventurer\adventurer_03.png" />
+    <Image Include="assets\hero\adventurer\adventurer_04.png" />
+    <Image Include="assets\hero\adventurer\adventurer_05.png" />
+    <Image Include="assets\hero\adventurer\adventurer_06.png" />
+    <Image Include="assets\hero\adventurer\adventurer_07.png" />
+    <Image Include="assets\hero\adventurer\adventurer_08.png" />
+    <Image Include="assets\hero\adventurer\adventurer_09.png" />
+    <Image Include="assets\hero\adventurer\adventurer_10.png" />
+    <Image Include="assets\hero\adventurer\adventurer_11.png" />
+    <Image Include="assets\hero\adventurer\adventurer_12.png" />
+    <Image Include="assets\hero\adventurer\adventurer_13.png" />
+    <Image Include="assets\hero\adventurer\adventurer_14.png" />
+    <Image Include="assets\hero\adventurer\adventurer_15.png" />
+    <Image Include="assets\hero\adventurer\adventurer_16.png" />
+    <Image Include="assets\hero\adventurer\adventurer_17.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

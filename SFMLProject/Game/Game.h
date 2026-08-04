@@ -1,16 +1,29 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include "Dungeon/Dungeon.h" // Dungeon 클래스의 전체 정의를 포함하도록 추가
-#include "Entities/Hero.h"   // Hero 클래스의 전체 정의를 포함하도록 추가
+#include <vector>
+#include "Dungeon/Dungeon.h"
+#include "Entities/Hero/Hero.h"
+#include "Entities/Hero/HeroDataLoader.h"
+#include "Resource/Texture/TextureManager.h"
 
 class Game
 {
 private:
 	sf::RenderWindow window;
+	// managers
+	HeroDataLoader heroDataLoader;
+	TextureManager textureManager;
+	// game objects
 	Dungeon dungeon;
-	Hero hero;
-
+	std::vector<Hero> heroes;
+	// hero spawn control
+	void SpawnHero(const std::string& heroId, sf::Vector2f position);
+	int heroSpawnCount;
+	int maxHeroSpawnCount;
+	float spawnTimer;
+	float spawnInterval;
+	// game loop methods
 	void Render();
 	void ProcessEvents();
 	void Update(float deltaTime);
@@ -18,7 +31,7 @@ public:
 	Game();
 	~Game();
 
-	void Init();
+	// void Init();
 	void Run();
 };
 

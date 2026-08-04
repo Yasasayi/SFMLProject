@@ -1,0 +1,23 @@
+{
+  "adventurer": {
+    "hp": 100,
+    "atk": 15,
+    "def": 5,
+    "attackSpeed": 1.0,
+    "moveSpeed": 100.0,
+    "idleTexturePath": "assets/hero/adventurer/adventurer_idle.png",
+    "moveTexturePath": "assets/hero/adventurer/adventurer_move.png",
+    "attackTexturePath": "assets/hero/adventurer/adventurer_attack.png"
+  },
+
+  "knight": {
+    "hp": 180,
+    "atk": 25,
+    "def": 15,
+    "attackSpeed": 0.7,
+    "moveSpeed": 70.0,
+    "idleTexturePath": "assets/hero/knight/knight_idle.png",
+    "moveTexturePath": "assets/hero/knight/knight_move.png",
+    "attackTexturePath": "assets/hero/knight/knight_attack.png"
+  }
+}

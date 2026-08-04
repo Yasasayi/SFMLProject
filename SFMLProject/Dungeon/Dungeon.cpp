@@ -44,3 +44,24 @@ void Dungeon::Render(sf::RenderTarget& window, int hoverX, int hoverY) const
 		}
 	}
 }
+
+sf::Vector2f Dungeon::GridToWorld(sf::Vector2i gridPosition) const
+{
+	return {
+		Config::GridStartX + static_cast<float>(gridPosition.x) * Config::TileSize + (Config::TileSize - Config::TileGap) / 2.f,
+		Config::GridStartY + static_cast<float>(gridPosition.y) * Config::TileSize + (Config::TileSize - Config::TileGap) / 2.f
+	};
+}
+
+std::optional<sf::Vector2i> Dungeon::GetNextRoom(sf::Vector2i currentRoom) const
+{
+	// For now, just return the next room in the row-major order
+	const sf::Vector2i next{ currentRoom.x + 1, currentRoom.y };
+
+	/*if (!IsInside(next))
+	{
+		return std::nullopt;
+	}*/
+
+	return next;
+}
