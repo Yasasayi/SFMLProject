@@ -28,6 +28,7 @@ void DarkLord::UpdateAnimation(float deltaTime)
 	// Update animation logic here
 	int frameCount = 1;
 	float frameDuration = 0.1f;
+	bool loopAnimation = true;
 
 	switch (state)
 	{
@@ -41,15 +42,23 @@ void DarkLord::UpdateAnimation(float deltaTime)
 		break;
 	case State::Attack:
 		frameCount = Config::Unit::AttackFrameCount;
-		frameDuration = Config::Unit::DarkLord::AttackFrameDuration;
+
+		if (attackSpeed <= 0.f)
+		{
+			return;
+		}
+
+		frameDuration = (1.f / attackSpeed) / static_cast<float>(frameCount);
+
+		loopAnimation = false;
+		break;
+	case State::Dead:
+		// frameCount = Config::Unit::DarkLord::DeadFrameCount; // Assuming you have a dead frame count
+		// frameDuration = Config::Unit::DarkLord::DeadFrameDuration; // Assuming you have a dead frame duration
+		loopAnimation = false;
 		break;
 	default:
 		break;
-	}
-
-	if (frameCount <= 1)
-	{
-		return;
 	}
 
 	animationTimer += deltaTime;
@@ -57,9 +66,12 @@ void DarkLord::UpdateAnimation(float deltaTime)
 	while (animationTimer >= frameDuration)
 	{
 		animationTimer -= frameDuration;
-		++currentFrame;
 
-		if (currentFrame >= frameCount)
+		if (currentFrame + 1 < frameCount)
+		{
+			++currentFrame;
+		}
+		else if (loopAnimation)
 		{
 			currentFrame = 0;
 		}
@@ -70,45 +82,6 @@ void DarkLord::UpdateAnimation(float deltaTime)
 		sf::IntRect(
 			{ frameLeft, 0 },
 			{ Config::Unit::DarkLord::FrameWidth, Config::Unit::DarkLord::FrameHeight }));
-}
-
-void DarkLord::UpdateAttack(float deltaTime) 
-{
-	if (attackTarget == nullptr)
-	{
-		return;
-	}
-
-	if (!attackTarget->IsAlive())
-	{
-		attackTarget = nullptr;
-		attackElapsedTime = 0.f;
-		attackDamageApplied = false;
-		// SetState(State::Idle);
-		return;
-	}
-
-	attackElapsedTime += deltaTime;
-
-	const float damageTiming = Config::Unit::DarkLord::AttackFrameDuration * 2.f; // apply damage at the 3rd frame (index 2)
-	const float attackDuration = Config::Unit::DarkLord::AttackFrameDuration * Config::Unit::AttackFrameCount;
-	if (!attackDamageApplied && attackElapsedTime >= damageTiming)
-	{
-		attackTarget->TakeDamage(atk);
-		attackDamageApplied = true;
-	}
-
-	if (attackElapsedTime >= attackDuration)
-	{
-		if (attackSpeed > 0.f)
-		{
-			attackCooldown = 1.f / attackSpeed;
-		}
-
-		attackTarget = nullptr;
-		attackElapsedTime = 0.f;
-		attackDamageApplied = false;
-	}
 }
 
 void DarkLord::SetState(State newState)

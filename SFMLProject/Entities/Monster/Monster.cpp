@@ -26,6 +26,7 @@ void Monster::UpdateAnimation(float deltaTime)
 	// Update animation logic here
 	int frameCount = 1;
 	float frameDuration = 0.1f;
+	bool loopAnimation = true;
 
 	switch (state)
 	{
@@ -39,15 +40,23 @@ void Monster::UpdateAnimation(float deltaTime)
 		break;
 	case State::Attack:
 		frameCount = Config::Unit::AttackFrameCount;
-		frameDuration = Config::Unit::Monster::AttackFrameDuration;
+
+		if (attackSpeed <= 0.f)
+		{
+			return;
+		}
+
+		frameDuration = Config::Unit::Hero::AttackFrameDuration;
+
+		loopAnimation = false;
+		break;
+	case State::Dead:
+		// frameCount = Config::Unit::Monster::DeadFrameCount; // Assuming you have a dead frame count
+		// frameDuration = Config::Unit::Monster::DeadFrameDuration; // Assuming you have a dead frame duration
+		loopAnimation = false;
 		break;
 	default:
 		break;
-	}
-
-	if (frameCount <= 1)
-	{
-		return;
 	}
 
 	animationTimer += deltaTime;
@@ -55,46 +64,18 @@ void Monster::UpdateAnimation(float deltaTime)
 	while (animationTimer >= frameDuration)
 	{
 		animationTimer -= frameDuration;
-		++currentFrame;
-		if (currentFrame >= frameCount)
+
+		if (currentFrame + 1 < frameCount)
+		{
+			++currentFrame;
+		}
+		else if (loopAnimation)
 		{
 			currentFrame = 0;
 		}
 	}
 
 	const int frameLeft = currentFrame * Config::Unit::Monster::FrameWidth;
-	sprite.setTextureRect(
-		sf::IntRect(
-			{ frameLeft, 0 },
-			{ Config::Unit::Monster::FrameWidth, Config::Unit::Monster::FrameHeight }));
-}
-
-void Monster::UpdateAttack(float deltaTime) 
-{
-	if (attackTarget == nullptr)
-	{
-		return;
-	}
-	// Implement attack logic here
-}
-
-void Monster::UpdateAttackAnimation(float deltaTime) 
-{
-	const float frameDuration = GetAttackFrameDuration();
-
-	if (frameDuration <= 0.f)
-	{
-		return;
-	}
-
-	int newFrame = static_cast<int>(attackElapsedTime / frameDuration);
-
-	newFrame = std::clamp(newFrame, 0, Config::Unit::AttackFrameCount - 1);
-
-	currentFrame = newFrame;
-
-	const int frameLeft = currentFrame * Config::Unit::Monster::FrameWidth;
-
 	sprite.setTextureRect(
 		sf::IntRect(
 			{ frameLeft, 0 },

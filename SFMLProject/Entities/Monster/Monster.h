@@ -7,8 +7,6 @@ class Monster : public Unit
 private:
 	void UpdateMovement(float deltaTime) override;
 	void UpdateAnimation(float deltaTime) override;
-	void UpdateAttack(float deltaTime) override;
-	void UpdateAttackAnimation(float deltaTime) override;
 public:
 	Monster(const UnitData& data, 
 		const sf::Texture& idleTexture, 

@@ -52,6 +52,7 @@ void Hero::UpdateAnimation(float deltaTime)
 	// Update animation logic here
 	int frameCount = 1;
 	float frameDuration = 0.1f;
+	bool loopAnimation = true;
 
 	switch (state)
 	{
@@ -65,18 +66,23 @@ void Hero::UpdateAnimation(float deltaTime)
 		break;
 	case State::Attack:
 		frameCount = Config::Unit::AttackFrameCount;
+
+		if (attackSpeed <= 0.f)
+		{
+			return;
+		}
+
 		frameDuration = Config::Unit::Hero::AttackFrameDuration;
+
+		loopAnimation = false;
 		break;
 	case State::Dead:
-		// Handle dead state if needed
+		// frameCount = Config::Unit::Hero::DeadFrameCount; // Assuming you have a dead frame count
+		// frameDuration = Config::Unit::Hero::DeadFrameDuration; // Assuming you have a dead frame duration
+		loopAnimation = false;
 		break;
 	default:
 		break;
-	}
-
-	if (frameCount <= 1)
-	{
-		return;
 	}
 
 	animationTimer += deltaTime;
@@ -84,9 +90,12 @@ void Hero::UpdateAnimation(float deltaTime)
 	while (animationTimer >= frameDuration)
 	{
 		animationTimer -= frameDuration;
-		++currentFrame;
 
-		if (currentFrame >= frameCount)
+		if (currentFrame + 1 < frameCount)
+		{
+			++currentFrame;
+		}
+		else if (loopAnimation)
 		{
 			currentFrame = 0;
 		}
@@ -97,46 +106,6 @@ void Hero::UpdateAnimation(float deltaTime)
 		sf::IntRect(
 			{ frameLeft, 0 },
 			{ Config::Unit::Hero::FrameWidth, Config::Unit::Hero::FrameHeight }));
-}
-
-void Hero::UpdateAttack(float deltaTime)
-{
-	if (attackTarget == nullptr)
-	{
-		return;
-	}
-
-	if (!attackTarget->IsAlive())
-	{
-		attackTarget = nullptr;
-		attackElapsedTime = 0.f;
-		attackDamageApplied = false;
-		// SetState(State::Idle);
-		return;
-	}
-
-	attackElapsedTime += deltaTime;
-
-	const float damageTiming = Config::Unit::Hero::AttackFrameDuration * 2.f; // apply damage at the 3rd frame (index 2)
-	const float attackDuration = Config::Unit::Hero::AttackFrameDuration * Config::Unit::AttackFrameCount;
-
-	if (!attackDamageApplied && attackElapsedTime >= damageTiming)
-	{
-		attackTarget->TakeDamage(atk);
-		attackDamageApplied = true;
-	}
-
-	if (attackElapsedTime >= attackDuration)
-	{
-		if (attackSpeed > 0.f)
-		{
-			attackCooldown = 1.f / attackSpeed;
-		}
-
-		attackTarget = nullptr;
-		attackElapsedTime = 0.f;
-		attackDamageApplied = false;
-	}
 }
 
 void Hero::SetState(State newState)

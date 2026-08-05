@@ -11,11 +11,11 @@ Unit::Unit(const UnitData& data,
 	const sf::Texture& attackTexture, 
 	const sf::Texture& effectTexture, 
 	sf::Vector2f startPosition) :
-	maxHP(data.hp), hp(data.hp), atk(data.atk), def(data.def), attackSpeed(data.attackSpeed), attackCooldown(0.f), moveSpeed(data.moveSpeed), 
+	maxHP(data.hp), hp(data.hp), atk(data.atk), def(data.def), attackSpeed(data.attackSpeed), moveSpeed(data.moveSpeed), 
 	idleTexture(&idleTexture), moveTexture(&moveTexture), attackTexture(&attackTexture), effectTexture(&effectTexture), 
 	sprite(idleTexture), effectSprite(effectTexture), state(State::Idle),
 	position(startPosition), targetPosition(startPosition), currentRoom({ 0, 0 }), targetRoom({ 0, 0 }), 
-	currentFrame(0), animationTimer(0.f), showEffect(false), effectTimer(0.f), attackTarget(nullptr), attackElapsedTime(0.f), attackDamageApplied(false)
+	currentFrame(0), animationTimer(0.f), showEffect(false), attackTarget(nullptr), attackElapsedTime(0.f), attackDamageApplied(false)
 {
 	// sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::HeroAnimation::FrameWidth, Config::HeroAnimation::FrameHeight }));
 	// sprite.setOrigin({ Config::HeroAnimation::FrameWidth / 2.f, Config::HeroAnimation::FrameHeight / 2.f });
@@ -55,15 +55,14 @@ void Unit::Update(float deltaTime, const Dungeon& dungeon)
 	if (!IsAlive())
 	{
 		SetState(State::Dead);
+		FinishAttack();
 		return;
 	}
-
-	UpdateCooldown(deltaTime);
 
 	if (IsAttacking())
 	{
 		SetState(State::Attack);
-		UpdateAttack(deltaTime); // placeholder for attack logic
+		UpdateAttack(deltaTime);
 	}
 	else if (IsMoving())
 	{
@@ -75,25 +74,13 @@ void Unit::Update(float deltaTime, const Dungeon& dungeon)
 		SetState(State::Idle);
 	}
 
-	// update effect timer
-	if (showEffect)
-	{
-		effectTimer += deltaTime;
-
-		if (effectTimer >= 0.2f) // show 0.2 seconds
-		{
-			showEffect = false;
-			effectTimer = 0.f;
-		}
-	}
-
 	UpdateAnimation(deltaTime);
 	UpdateHPBar();
 }
 
 void Unit::UpdateCooldown(float deltaTime)
 {
-	attackCooldown = std::max(0.f, attackCooldown - deltaTime);
+	// attackCooldown = std::max(0.f, attackCooldown - deltaTime);
 	// add skill cooldown later
 }
 
@@ -174,7 +161,7 @@ bool Unit::StartAttack(Unit& target)
 		return false;
 	}
 
-	if (attackCooldown > 0.f)
+	if (attackSpeed <= 0.f)
 	{
 		return false;
 	}
@@ -190,14 +177,6 @@ bool Unit::StartAttack(Unit& target)
 	SetState(State::Attack);
 
 	return true;
-}
-
-void Unit::StartEffect()
-{
-	showEffect = true;
-	effectTimer = 0.f;
-
-	effectSprite.setPosition(attackTarget->GetPosition());
 }
 
 int Unit::GetHP() const
@@ -264,6 +243,34 @@ void Unit::UpdateHPBar()
 	hpBarFill.setPosition(hpBarPosition - sf::Vector2f{ (Config::UI::HpBarWidth - currentWidth) / 2.f, 0.f });
 }
 
+void Unit::UpdateAttack(float deltaTime)
+{
+	if (attackTarget == nullptr || !attackTarget->IsAlive() || !IsAlive())
+	{
+		FinishAttack();
+		return;
+	}
+
+	attackElapsedTime += deltaTime;
+
+	const float attackDuration = GetAttackDuration();
+	const float progress = attackElapsedTime / attackDuration;
+	constexpr float DamageProgress = 2.f / 3.f;
+
+	if (!attackDamageApplied && progress >= DamageProgress)
+	{
+		attackTarget->TakeDamage(atk);
+		attackDamageApplied = true;
+
+		StartEffect();
+	}
+
+	if (attackElapsedTime >= attackDuration)
+	{
+		FinishAttack();
+	}
+}
+
 float Unit::GetAttackDuration() const
 {
 	if (attackSpeed <= 0.f)
@@ -284,4 +291,28 @@ float Unit::GetAttackFrameDuration() const
 	}
 
 	return attackDuration / static_cast<float>(Config::Unit::AttackFrameCount);
+}
+
+void Unit::FinishAttack()
+{
+	attackTarget = nullptr;
+
+	attackElapsedTime = 0.f;
+	attackDamageApplied = false;
+
+	currentFrame = 0;
+	showEffect = false;
+
+	SetState(State::Idle);
+}
+
+void Unit::StartEffect()
+{
+	if (!IsAttacking())
+	{
+		return;
+	}
+
+	showEffect = true;
+	effectSprite.setPosition(attackTarget->GetPosition());
 }

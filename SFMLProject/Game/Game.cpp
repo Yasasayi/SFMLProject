@@ -98,10 +98,7 @@ void Game::Update(float deltaTime)
 			if (distance <= Config::Combat::HeroAttackRange)
 			{
 				hero.StopMoving();
-				if (hero.StartAttack(lord))
-				{
-					hero.StartEffect();
-				}
+				hero.StartAttack(lord);
 			}
 			else if (!hero.IsAttacking())
 			{
@@ -124,10 +121,7 @@ void Game::Update(float deltaTime)
 			if (distance <= Config::Combat::DarkLordAttackRange)
 			{
 				//lord.StopMoving();
-				if (lord.StartAttack(hero))
-				{
-					lord.StartEffect();
-				}
+				lord.StartAttack(hero);
 				break;
 			}
 		}

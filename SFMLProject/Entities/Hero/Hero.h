@@ -7,7 +7,6 @@ class Hero : public Unit
 private:
 	void UpdateMovement(float deltaTime) override;
 	void UpdateAnimation(float deltaTime) override;
-	void UpdateAttack(float deltaTime) override;
 public:
 	Hero(const UnitData& data, 
 		const sf::Texture& idleTexture, 
