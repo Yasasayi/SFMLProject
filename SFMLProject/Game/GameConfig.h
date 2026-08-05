@@ -15,47 +15,66 @@ namespace Config
 	inline constexpr float GridStartX = 200.f;
 	inline constexpr float GridStartY = 200.f;
 	// hero animation
-	namespace HeroAnimation
+	namespace Unit
 	{
-		inline constexpr unsigned int FrameWidth = 96;
-		inline constexpr unsigned int FrameHeight = 96;
+		// common config
+		inline constexpr int AttackFrameCount = 3; // total frames in the attack animation
 
-		inline constexpr unsigned int IdleFrameCount = 5;
-		inline constexpr unsigned int MoveFrameCount = 8;
-		inline constexpr unsigned int AttackFrameCount = 4;
+		namespace Hero
+		{
+			inline constexpr unsigned int FrameWidth = 96;
+			inline constexpr unsigned int FrameHeight = 96;
 
-		inline constexpr float IdleFrameDuration = 0.2f;
-		inline constexpr float MoveFrameDuration = 0.1f;
-		inline constexpr float AttackFrameDuration = 0.08f;
+			inline constexpr unsigned int IdleFrameCount = 5;
+			inline constexpr unsigned int MoveFrameCount = 8;
+
+			inline constexpr float IdleFrameDuration = 0.1f;
+			inline constexpr float MoveFrameDuration = 0.1f;
+			inline constexpr float AttackFrameDuration = 0.15f;
+		}
+		// monster animation
+		namespace Monster
+		{
+			// edit later
+			inline constexpr unsigned int FrameWidth = 96;
+			inline constexpr unsigned int FrameHeight = 96;
+
+			inline constexpr unsigned int IdleFrameCount = 4;
+			inline constexpr unsigned int MoveFrameCount = 6;
+
+			inline constexpr float IdleFrameDuration = 0.2f;
+			inline constexpr float MoveFrameDuration = 0.1f;
+			inline constexpr float AttackFrameDuration = 0.08f;
+		}
+		// darkLord animation
+		namespace DarkLord
+		{
+			// edit later
+			inline constexpr unsigned int FrameWidth = 128;
+			inline constexpr unsigned int FrameHeight = 128;
+
+			inline constexpr unsigned int IdleFrameCount = 6;
+			inline constexpr unsigned int MoveFrameCount = 8;
+
+			inline constexpr float IdleFrameDuration = 0.1f;
+			inline constexpr float MoveFrameDuration = 0.1f;
+			inline constexpr float AttackFrameDuration = 0.15f;
+		}
 	}
-	// monster animation
-	namespace MonsterAnimation
+	// combat
+	namespace Combat
 	{
-		// edit later
-		inline constexpr unsigned int FrameWidth = 96;
-		inline constexpr unsigned int FrameHeight = 96;
+		inline constexpr float HeroAttackRange = 50.f;
+		inline constexpr float DarkLordAttackRange = 60.f;
 
-		inline constexpr unsigned int IdleFrameCount = 4;
-		inline constexpr unsigned int MoveFrameCount = 6;
-		inline constexpr unsigned int AttackFrameCount = 5;
-
-		inline constexpr float IdleFrameDuration = 0.2f;
-		inline constexpr float MoveFrameDuration = 0.1f;
-		inline constexpr float AttackFrameDuration = 0.08f;
+		inline constexpr int DamageFrame = 2; // third frame (index 2) of the attack animation is when damage is applied
+		inline constexpr int EffectFrame = 2; // third frame (index 2) of the attack animation is when the effect is shown
 	}
-	// darkLord animation
-	namespace DarkLordAnimation
+	// UI
+	namespace UI
 	{
-		// edit later
-		inline constexpr unsigned int FrameWidth = 128;
-		inline constexpr unsigned int FrameHeight = 128;
-
-		inline constexpr unsigned int IdleFrameCount = 6;
-		inline constexpr unsigned int MoveFrameCount = 8;
-		inline constexpr unsigned int AttackFrameCount = 6;
-
-		inline constexpr float IdleFrameDuration = 0.2f;
-		inline constexpr float MoveFrameDuration = 0.1f;
-		inline constexpr float AttackFrameDuration = 0.08f;
-	}
+		inline constexpr float HpBarWidth = 40.f;
+		inline constexpr float HpBarHeight = 4.f;
+		inline constexpr float HpBarOffsetY = 50.f;
+	}	
 }

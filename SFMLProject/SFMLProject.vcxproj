@@ -131,6 +131,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Entities\DarkLord\DarkLordDataLoader.cpp" />
     <ClCompile Include="Entities\DarkLord\DarkLord.cpp" />
     <ClCompile Include="Dungeon\Dungeon.cpp" />
     <ClCompile Include="Entities\Hero\HeroDataLoader.cpp" />
@@ -143,9 +144,11 @@
     <ClCompile Include="Resource\Texture\TextureManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Entities\DarkLord\DarkLordDataLoader.h" />
     <ClInclude Include="Entities\DarkLord\DarkLord.h" />
     <ClInclude Include="Dungeon\Dungeon.h" />
     <ClInclude Include="Dungeon\Room.h" />
+    <ClInclude Include="Entities\DarkLord\DarkLordData.h" />
     <ClInclude Include="Entities\Hero\HeroData.h" />
     <ClInclude Include="Entities\Hero\HeroDataLoader.h" />
     <ClInclude Include="Entities\Unit.h" />

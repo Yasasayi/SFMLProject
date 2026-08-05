@@ -1,4 +1,6 @@
 #include <iostream>
+#include <algorithm>
+#include <cmath>
 #include "Entities/Unit.h"
 #include "Game/GameConfig.h"
 #include "Dungeon/Dungeon.h"
@@ -7,55 +9,92 @@ Unit::Unit(const UnitData& data,
 	const sf::Texture& idleTexture, 
 	const sf::Texture& moveTexture, 
 	const sf::Texture& attackTexture, 
+	const sf::Texture& effectTexture, 
 	sf::Vector2f startPosition) :
 	maxHP(data.hp), hp(data.hp), atk(data.atk), def(data.def), attackSpeed(data.attackSpeed), attackCooldown(0.f), moveSpeed(data.moveSpeed), 
-	idleTexture(&idleTexture), moveTexture(&moveTexture), attackTexture(&attackTexture), sprite(idleTexture), state(State::Idle),
+	idleTexture(&idleTexture), moveTexture(&moveTexture), attackTexture(&attackTexture), effectTexture(&effectTexture), 
+	sprite(idleTexture), effectSprite(effectTexture), state(State::Idle),
 	position(startPosition), targetPosition(startPosition), currentRoom({ 0, 0 }), targetRoom({ 0, 0 }), 
-	currentFrame(0), animationTimer(0.f)
+	currentFrame(0), animationTimer(0.f), showEffect(false), effectTimer(0.f), attackTarget(nullptr), attackElapsedTime(0.f), attackDamageApplied(false)
 {
-	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::HeroAnimation::FrameWidth, Config::HeroAnimation::FrameHeight }));
-	sprite.setOrigin({ Config::HeroAnimation::FrameWidth / 2.f, Config::HeroAnimation::FrameHeight / 2.f });
+	// sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::HeroAnimation::FrameWidth, Config::HeroAnimation::FrameHeight }));
+	// sprite.setOrigin({ Config::HeroAnimation::FrameWidth / 2.f, Config::HeroAnimation::FrameHeight / 2.f });
 	sprite.setPosition(position);
+
+	hpBarBackground.setSize({ Config::UI::HpBarWidth, Config::UI::HpBarHeight });
+	hpBarBackground.setFillColor(sf::Color::White);
+	hpBarBackground.setOutlineColor(sf::Color::Black);
+	hpBarBackground.setOutlineThickness(1.f);
+	hpBarBackground.setOrigin({ Config::UI::HpBarWidth / 2.f, Config::UI::HpBarHeight / 2.f });
+
+	hpBarFill.setSize({ Config::UI::HpBarWidth, Config::UI::HpBarHeight });
+	hpBarFill.setFillColor(sf::Color::Green);
+	hpBarFill.setOrigin({ Config::UI::HpBarWidth / 2.f, Config::UI::HpBarHeight / 2.f });
 }
 
 void Unit::Render(sf::RenderTarget& target) const
 {
 	// Render the unit here
-	target.draw(sprite);
+
+	if (IsAlive())
+	{
+		target.draw(sprite);
+		target.draw(hpBarBackground);
+		target.draw(hpBarFill);
+
+		if (showEffect)
+		{
+			target.draw(effectSprite);
+		}
+	}
+
 }
 
 void Unit::Update(float deltaTime, const Dungeon& dungeon)
 {
-	// Update the unit's state here
-	if (IsMoving())
+	if (!IsAlive())
+	{
+		SetState(State::Dead);
+		return;
+	}
+
+	UpdateCooldown(deltaTime);
+
+	if (IsAttacking())
+	{
+		SetState(State::Attack);
+		UpdateAttack(deltaTime); // placeholder for attack logic
+	}
+	else if (IsMoving())
 	{
 		SetState(State::Move);
 		UpdateMovement(deltaTime);
-	}
-	else if (IsAttacking())
-	{
-		SetState(State::Attack);
-		UpdateAttack(deltaTime); // Placeholder for attack logic
 	}
 	else
 	{
 		SetState(State::Idle);
 	}
 
-	UpdateMovement(deltaTime); // test
-	UpdateAnimation(deltaTime);
-}
-
-void Unit::UpdateAttack(float deltaTime)
-{
-	if (attackCooldown > 0.f)
+	// update effect timer
+	if (showEffect)
 	{
-		attackCooldown -= deltaTime;
-		if (attackCooldown < 0.f)
+		effectTimer += deltaTime;
+
+		if (effectTimer >= 0.2f) // show 0.2 seconds
 		{
-			attackCooldown = 0.f;
+			showEffect = false;
+			effectTimer = 0.f;
 		}
 	}
+
+	UpdateAnimation(deltaTime);
+	UpdateHPBar();
+}
+
+void Unit::UpdateCooldown(float deltaTime)
+{
+	attackCooldown = std::max(0.f, attackCooldown - deltaTime);
+	// add skill cooldown later
 }
 
 void Unit::TakeDamage(int damage)
@@ -65,17 +104,15 @@ void Unit::TakeDamage(int damage)
 		return;
 	}
 
-	int calculatedDamage = damage - def;
-	if (calculatedDamage <= 0)
-	{
-		calculatedDamage = 1;
-	}
+	int calculatedDamage = std::max(1, damage - def);
 
 	hp -= calculatedDamage;
 
 	if (hp < 0)
 	{
 		hp = 0;
+		StopMoving();
+		attackTarget = nullptr;
 		state = State::Dead;
 	}
 }
@@ -92,7 +129,7 @@ bool Unit::IsMoving() const
 
 bool Unit::IsAttacking() const
 {
-	return false; // Placeholder for attack logic
+	return attackTarget != nullptr;
 }
 
 void Unit::SetState(State newState)
@@ -123,9 +160,128 @@ void Unit::SetState(State newState)
 	default:
 		break;
 	}
+}
 
-	sprite.setTextureRect(
-		sf::IntRect(
-			{ 0, 0 }, 
-			{ Config::HeroAnimation::FrameWidth, Config::HeroAnimation::FrameHeight }));
+bool Unit::StartAttack(Unit& target)
+{
+	if (!IsAlive() || !target.IsAlive())
+	{
+		return false;
+	}
+
+	if (IsAttacking())
+	{
+		return false;
+	}
+
+	if (attackCooldown > 0.f)
+	{
+		return false;
+	}
+
+	attackTarget = &target;
+
+	attackElapsedTime = 0.f;
+	attackDamageApplied = false;
+	
+	currentFrame = 0;
+	showEffect = false;
+
+	SetState(State::Attack);
+
+	return true;
+}
+
+void Unit::StartEffect()
+{
+	showEffect = true;
+	effectTimer = 0.f;
+
+	effectSprite.setPosition(attackTarget->GetPosition());
+}
+
+int Unit::GetHP() const
+{
+	return hp;
+}
+
+int Unit::GetMaxHP() const
+{
+	return maxHP;
+}
+
+int Unit::GetAtk() const
+{
+	return atk;
+}
+
+int Unit::GetDef() const
+{
+	return def;
+}
+
+const sf::Vector2f& Unit::GetPosition() const
+{
+	return position;
+}
+
+float Unit::GetDistanceTo(const Unit& other) const
+{
+	const sf::Vector2f diff = other.GetPosition() - position;
+
+	return std::sqrt(std::pow(diff.x, 2) + std::pow(diff.y, 2));
+}
+
+void Unit::SetMoveTarget(sf::Vector2f target)
+{
+	targetPosition = target;
+}
+
+void Unit::StopMoving()
+{
+	targetPosition = position;
+}
+
+void Unit::UpdateHPBar()
+{
+	float hpRatio = 0.f;
+
+	if (maxHP > 0)
+	{
+		hpRatio = static_cast<float>(hp) / static_cast<float>(maxHP);
+	}
+
+	hpRatio = std::clamp(hpRatio, 0.f, 1.f);
+
+	const float currentWidth = Config::UI::HpBarWidth * hpRatio;
+
+	hpBarFill.setSize({ currentWidth, Config::UI::HpBarHeight });
+
+	const sf::Vector2f hpBarPosition = position - sf::Vector2f{ 0.f, Config::UI::HpBarOffsetY };
+
+	hpBarBackground.setPosition(hpBarPosition);
+
+	hpBarFill.setPosition(hpBarPosition - sf::Vector2f{ (Config::UI::HpBarWidth - currentWidth) / 2.f, 0.f });
+}
+
+float Unit::GetAttackDuration() const
+{
+	if (attackSpeed <= 0.f)
+	{
+		return 0.f;
+	}
+
+	return 1.f / attackSpeed;
+}
+
+float Unit::GetAttackFrameDuration() const
+{
+	const float attackDuration = GetAttackDuration();
+
+	if (attackDuration <= 0.f)
+	{
+		return 0.f;
+	}
+
+	return attackDuration / static_cast<float>(Config::Unit::AttackFrameCount);
 }
