@@ -33,6 +33,7 @@ private:
 	void Render();
 	void ProcessEvents();
 	void Update(float deltaTime);
+	void UpdateCombat(float deltaTime);
 	// dark lord spawn
 	void SpawnDarkLord();
 public:

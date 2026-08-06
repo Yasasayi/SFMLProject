@@ -131,6 +131,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Game\Exploration\ExplorationManager.cpp" />
+    <ClCompile Include="Game\Combat\CombatManager.cpp" />
+    <ClCompile Include="Dungeon\Room.cpp" />
     <ClCompile Include="Entities\DarkLord\DarkLordDataLoader.cpp" />
     <ClCompile Include="Entities\DarkLord\DarkLord.cpp" />
     <ClCompile Include="Dungeon\Dungeon.cpp" />
@@ -142,8 +145,11 @@
     <ClCompile Include="Entities\Monster\Monster.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\Texture\TextureManager.cpp" />
+    <ClCompile Include="Game\Wave\WaveManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Game\Exploration\ExplorationManager.h" />
+    <ClInclude Include="Game\Combat\CombatManager.h" />
     <ClInclude Include="Entities\DarkLord\DarkLordDataLoader.h" />
     <ClInclude Include="Entities\DarkLord\DarkLord.h" />
     <ClInclude Include="Dungeon\Dungeon.h" />
@@ -160,6 +166,8 @@
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Resource\Texture\TextureManager.h" />
     <ClInclude Include="Utils\json.hpp" />
+    <ClInclude Include="Utils\Random.h" />
+    <ClInclude Include="Game\Wave\WaveManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="assets\hero\adventurer\adventurer_01.png" />

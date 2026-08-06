@@ -12,7 +12,8 @@ struct UnitData
     float attackSpeed = 0.f;
     float moveSpeed = 0.f;
 
-    // std::string texturePath = "";
+	float attackRange = 0.f;
+
 	std::string idleTexturePath = "";
 	std::string moveTexturePath = "";
 	std::string attackTexturePath = "";
@@ -20,5 +21,5 @@ struct UnitData
 };
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
-    UnitData, hp, atk, def, attackSpeed, moveSpeed, 
+	UnitData, hp, atk, def, attackSpeed, moveSpeed, attackRange,
     idleTexturePath, moveTexturePath, attackTexturePath, effectTexturePath)

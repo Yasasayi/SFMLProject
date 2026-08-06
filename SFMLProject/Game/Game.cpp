@@ -4,7 +4,7 @@
 #include "Game/GameConfig.h"
 
 Game::Game() : 
-	window(sf::VideoMode({ Config::WindowWidth, Config::WindowHeight }), "Dungeon Maker"), dungeon(), 
+	window(sf::VideoMode({ Config::WindowWidth, Config::WindowHeight }), "Dungeon Maker"), 
 	heroSpawnCount(0), maxHeroSpawnCount(3), spawnTimer(0.f), spawnInterval(1.f)
 {
 	heroDataLoader.LoadFromFile("Data/Entities/heroes.json");
@@ -34,7 +34,7 @@ void Game::Render()
 	window.clear();
 
 	// render dungeon, hero and etc...
-	dungeon.Render(window, -1, -1); // For now, no hover effect
+	//dungeon.Render(window, -1, -1); // For now, no hover effect
 	if (darkLord.has_value())
 	{
 		darkLord->Render(window);
@@ -83,6 +83,7 @@ void Game::Update(float deltaTime)
 
 	DarkLord& lord = *darkLord;
 
+	// attack logic will be move to FindTarget() function
 	// hero attack lord
 	if (lord.IsAlive())
 	{

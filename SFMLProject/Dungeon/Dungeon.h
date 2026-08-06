@@ -1,21 +1,35 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include <array>
-#include <optional>
+// #include <SFML/System/Vector2.hpp>
+#include <vector>
 #include "Dungeon/Room.h"
 #include "Game/GameConfig.h"
 
-class Dungeon
+// class Room;
+
+class Dungeon // dungeon is graph
 {
 private:
-	std::array<std::array<Room, Config::DungeonColumns>, Config::DungeonRows> rooms;
+	int size;
+	sf::Vector2i bossRoomPosition;
+	std::vector<std::vector<Room>> rooms; // = rooms
 public:
-	Dungeon();
-	~Dungeon();
+	Dungeon(int size);
 
-	void Render(sf::RenderTarget& window, int hoverX, int hoverY) const;
 	sf::Vector2f GridToWorld(sf::Vector2i gridPosion) const;
-	std::optional<sf::Vector2i> GetNextRoom(sf::Vector2i currentRoom) const;
-};
 
+	Room& GetRoom(sf::Vector2i roomPosition); // non-const version(can be called on non-const Dungeon)
+	const Room& GetRoom(sf::Vector2i roomPosition) const; // const version(can be called on const Dungeon)
+
+	bool IsValidRoom(sf::Vector2i roomPosition) const;
+
+	int GetRoomIndex(sf::Vector2i roomPosition) const; // return the index of the room in the rooms vector
+	sf::Vector2i GetRoomPosition(int index) const; // return the position of the room in the grid
+	std::vector<sf::Vector2i> GetConnectedRooms(sf::Vector2i roomPosition) const;
+	std::vector<sf::Vector2i> findPath(sf::Vector2i start, sf::Vector2i end) const;
+	sf::Vector2f GetRoomCenter(sf::Vector2i roomPosition) const;
+	int GetBossRoom() const;
+
+	int GetRoomCount() const;
+};

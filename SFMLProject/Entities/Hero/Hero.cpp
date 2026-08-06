@@ -7,8 +7,10 @@ Hero::Hero(const UnitData& data,
 	const sf::Texture& attackTexture,
 	const sf::Texture& effectTexture,
 	sf::Vector2f startPosition) 
-	: Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition) 
+	: Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition), navigationIndex(0), nextRoom({ 0, 0 }), hasNextRoom(false)
 {
+	unitType = UnitType::Hero; // init unitType
+
 	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Hero::FrameWidth, Config::Unit::Hero::FrameHeight }));
 	sprite.setOrigin({ Config::Unit::Hero::FrameWidth / 2.f, Config::Unit::Hero::FrameHeight / 2.f });
 
@@ -116,4 +118,11 @@ void Hero::SetState(State newState)
 		sf::IntRect(
 			{ 0, 0 },
 			{ Config::Unit::Hero::FrameWidth, Config::Unit::Hero::FrameHeight }));
+}
+
+void Hero::SetNavigationPath(std::vector<sf::Vector2i> path)
+{
+	navigationPath = std::move(path);
+	navigationIndex = navigationPath.size() >= 1 ? 1 : 0;
+	hasNextRoom = false;
 }

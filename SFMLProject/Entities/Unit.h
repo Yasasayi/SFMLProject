@@ -14,6 +14,13 @@ enum class State
 	Dead
 };
 
+enum class UnitType
+{
+	Hero,
+	Villain,
+	None
+};
+
 class Unit
 {
 protected:
@@ -24,6 +31,7 @@ protected:
 	int def;
 	float moveSpeed;
 	float attackSpeed;
+	float attackRange;
 
 	// position
 	sf::Vector2f position;
@@ -54,6 +62,7 @@ protected:
 	void UpdateCooldown(float deltaTime);
 
 	// state
+	UnitType unitType;
 	State state;
 	virtual void SetState(State newState);
 
@@ -65,7 +74,7 @@ protected:
 	float GetAttackDuration() const;
 	float GetAttackFrameDuration() const;
 
-	// hp bar
+	// hp bar -> must move to class
 	sf::RectangleShape hpBarBackground;
 	sf::RectangleShape hpBarFill;
 	void UpdateHPBar();
@@ -94,6 +103,13 @@ public:
 	int GetDef() const;
 	const sf::Vector2f& GetPosition() const;
 	float GetDistanceTo(const Unit& other) const;
+	UnitType GetUnitType() const;
+	float GetAttackRange() const;
+	const sf::Vector2i& GetCurrentRoom() const;
+	Unit* GetAttackTarget() const;
+
+	// setters
+	void SetCurrentRoom(const sf::Vector2i& room);
 
 	// other methods
 	bool StartAttack(Unit& target);

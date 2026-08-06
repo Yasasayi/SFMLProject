@@ -24,10 +24,40 @@
     <ClCompile Include="Game\Game.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Entities\Hero.cpp">
+    <ClCompile Include="Dungeon\Dungeon.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Dungeon\Dungeon.cpp">
+    <ClCompile Include="Entities\DarkLord\DarkLordDataLoader.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Entities\DarkLord\DarkLord.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Entities\Hero\HeroDataLoader.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Entities\Hero\Hero.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Entities\Monster\Monster.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\ResourceManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\Texture\TextureManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Dungeon\Room.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Combat\CombatManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Exploration\ExplorationManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Wave\WaveManager.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
@@ -36,9 +66,6 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Game\Game.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Entities\Hero.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Game\GameConfig.h">
@@ -50,5 +77,103 @@
     <ClInclude Include="Dungeon\Room.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="Entities\DarkLord\DarkLordDataLoader.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Entities\DarkLord\DarkLord.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Entities\DarkLord\DarkLordData.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Entities\Hero\HeroData.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Entities\Hero\HeroDataLoader.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Entities\UnitData.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Entities\Hero\Hero.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Entities\Monster\Monster.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\ResourceManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\Texture\TextureManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\json.hpp">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\CombatManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\Random.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Exploration\ExplorationManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Wave\WaveManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="assets\hero\adventurer\adventurer_01.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_02.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_03.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_04.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_05.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_06.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_07.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_08.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_09.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_10.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_11.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_12.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_13.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_14.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_15.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_16.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
+    <Image Include="assets\hero\adventurer\adventurer_17.png">
+      <Filter>리소스 파일</Filter>
+    </Image>
   </ItemGroup>
 </Project>

@@ -7,8 +7,10 @@ DarkLord::DarkLord(const UnitData& data,
 	const sf::Texture& attackTexture,
 	const sf::Texture& effectTexture,
 	sf::Vector2f startPosition) :
-	Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition) 
+	Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition)
 {
+	unitType = UnitType::Villain; // init unitType
+
 	sprite.setScale({ -1.f, 1.f }); // Flip the sprite horizontally
 	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::DarkLord::FrameWidth, Config::Unit::DarkLord::FrameHeight }));
 	sprite.setOrigin({ Config::Unit::DarkLord::FrameWidth / 2.f, Config::Unit::DarkLord::FrameHeight / 2.f });

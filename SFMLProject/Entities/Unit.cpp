@@ -11,14 +11,13 @@ Unit::Unit(const UnitData& data,
 	const sf::Texture& attackTexture, 
 	const sf::Texture& effectTexture, 
 	sf::Vector2f startPosition) :
-	maxHP(data.hp), hp(data.hp), atk(data.atk), def(data.def), attackSpeed(data.attackSpeed), moveSpeed(data.moveSpeed), 
+	maxHP(data.hp), hp(data.hp), atk(data.atk), def(data.def), 
+	attackSpeed(data.attackSpeed), moveSpeed(data.moveSpeed), attackRange(data.attackRange),
 	idleTexture(&idleTexture), moveTexture(&moveTexture), attackTexture(&attackTexture), effectTexture(&effectTexture), 
-	sprite(idleTexture), effectSprite(effectTexture), state(State::Idle),
+	sprite(idleTexture), effectSprite(effectTexture), unitType(UnitType::None), state(State::Idle),
 	position(startPosition), targetPosition(startPosition), currentRoom({ 0, 0 }), targetRoom({ 0, 0 }), 
 	currentFrame(0), animationTimer(0.f), showEffect(false), attackTarget(nullptr), attackElapsedTime(0.f), attackDamageApplied(false)
 {
-	// sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::HeroAnimation::FrameWidth, Config::HeroAnimation::FrameHeight }));
-	// sprite.setOrigin({ Config::HeroAnimation::FrameWidth / 2.f, Config::HeroAnimation::FrameHeight / 2.f });
 	sprite.setPosition(position);
 
 	hpBarBackground.setSize({ Config::UI::HpBarWidth, Config::UI::HpBarHeight });
@@ -316,3 +315,29 @@ void Unit::StartEffect()
 	showEffect = true;
 	effectSprite.setPosition(attackTarget->GetPosition());
 }
+
+UnitType Unit::GetUnitType() const
+{
+	return unitType;
+}
+
+float Unit::GetAttackRange() const
+{
+	return attackRange;
+}
+
+const sf::Vector2i& Unit::GetCurrentRoom() const
+{
+	return currentRoom;
+}
+
+void Unit::SetCurrentRoom(const sf::Vector2i& room)
+{
+	currentRoom = room;
+}
+
+Unit* Unit::GetAttackTarget() const
+{
+	return attackTarget;
+}
+

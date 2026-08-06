@@ -9,6 +9,8 @@ Monster::Monster(const UnitData& data,
 	sf::Vector2f startPosition) :
 	Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition) 
 {	
+	unitType = UnitType::Villain; // init unitType
+
 	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Monster::FrameWidth, Config::Unit::Monster::FrameHeight }));
 	sprite.setOrigin({ Config::Unit::Monster::FrameWidth / 2.f, Config::Unit::Monster::FrameHeight / 2.f });
 
