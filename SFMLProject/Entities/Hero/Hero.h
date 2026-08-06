@@ -8,6 +8,8 @@ class Dungeon;
 class Hero : public Unit
 {
 private:
+	std::uint32_t id;
+
 	std::vector<sf::Vector2i> navigationPath;
 	std::size_t navigationIndex;
 
@@ -24,11 +26,19 @@ public:
 		const sf::Texture& effectTexture,
 		sf::Vector2f startPosition);
 
-	void Update(float deltaTime, const Dungeon& dungeon) override;
 	void SetState(State newState) override;
 
 	void SetNavigationPath(std::vector<sf::Vector2i> path);
 	void PrepareNextRoom(const Dungeon& dungeon);
+
 	bool CheckRoomArrival();
+	bool HasNextRoom() const;
+	bool HasNavigationPath() const;
+	void ClearNavigationPath();
+
+	bool NeedNavigationPath() const;
+
+	std::uint32_t GetId() const;
+	void SetId(std::uint32_t id);
 };
 

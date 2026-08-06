@@ -9,8 +9,8 @@ namespace Config
 	inline constexpr int DungeonRows = 3;
 	inline constexpr int DungeonColumns = 5;
 	// tile size
-	inline constexpr float TileSize = 100.f;
-	inline constexpr float TileGap = 10.f;
+	inline constexpr float TileSize = 32.f;
+	inline constexpr float TileGap = 2.f;
 	// grid start position
 	inline constexpr float GridStartX = 200.f;
 	inline constexpr float GridStartY = 200.f;

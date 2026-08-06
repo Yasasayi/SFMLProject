@@ -12,10 +12,17 @@ class Dungeon // dungeon is graph
 {
 private:
 	int size;
+
+	sf::Vector2i startRoomPosition;
 	sf::Vector2i bossRoomPosition;
+
 	std::vector<std::vector<Room>> rooms; // = rooms
+
+	void OpenPassage(sf::Vector2i first, sf::Vector2i second); // open passage between two rooms
 public:
-	Dungeon(int size);
+	explicit Dungeon(int size);
+
+	void GenerateTestDungeon(); // for test pathfinding algorithm
 
 	sf::Vector2f GridToWorld(sf::Vector2i gridPosion) const;
 
@@ -29,7 +36,13 @@ public:
 	std::vector<sf::Vector2i> GetConnectedRooms(sf::Vector2i roomPosition) const;
 	std::vector<sf::Vector2i> findPath(sf::Vector2i start, sf::Vector2i end) const;
 	sf::Vector2f GetRoomCenter(sf::Vector2i roomPosition) const;
+	
+	sf::Vector2i GetStartRoom() const;
 	int GetBossRoom() const;
 
 	int GetRoomCount() const;
+
+	void Render(sf::RenderTarget& target, int hoverX, int hoverY) const;
+
+	bool ValidateConnections() const; // check if the dungeon is fully connected
 };

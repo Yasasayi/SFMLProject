@@ -89,7 +89,7 @@ public:
 	virtual ~Unit() = default;
 
 	// update and render methods
-	virtual void Update(float deltaTime, const Dungeon& dungeon);
+	void Update(float deltaTime, const Dungeon& dungeon);
 	virtual void Render(sf::RenderTarget& target) const;
 
 	// move methods

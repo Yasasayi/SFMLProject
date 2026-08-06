@@ -37,7 +37,7 @@ void ExplorationManager::ConfirmArrival(std::uint32_t heroId, sf::Vector2i fromR
 	const int arrivedIndex = dungeon.GetRoomIndex(arrivedRoom);
 	auto& unexplored = unexploredNeighbors[fromIndex];
 	
-	roomStates[arrivedIndex] = ExplorationState::Discovered;
+	// roomStates[arrivedIndex] = ExplorationState::Discovered;
 
 	std::erase(unexplored, arrivedIndex);
 
@@ -77,15 +77,13 @@ std::vector<sf::Vector2i> ExplorationManager::FindPathToNearestFrontier(sf::Vect
 
 		bool hasAvailableExit = false;
 
-		if (roomStates[currentIndex] != ExplorationState::Unknown)
+		for (const int neighborIndex : unexploredNeighbors[currentIndex])
 		{
-			continue;
-		}
-
-		if (!IsRoomReserved(currentIndex))
-		{
-			destination = currentIndex;
-			break;
+			if (roomStates[neighborIndex] == ExplorationState::Unknown && !IsRoomReserved(neighborIndex))
+			{
+				hasAvailableExit = true;
+				break;
+			}
 		}
 
 		const sf::Vector2i currentRoom = dungeon.GetRoomPosition(currentIndex);

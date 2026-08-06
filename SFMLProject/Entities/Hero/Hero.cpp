@@ -7,7 +7,7 @@ Hero::Hero(const UnitData& data,
 	const sf::Texture& attackTexture,
 	const sf::Texture& effectTexture,
 	sf::Vector2f startPosition) 
-	: Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition), navigationIndex(0), nextRoom({ 0, 0 }), hasNextRoom(false)
+	: Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition), id(0), navigationIndex(0), nextRoom({ 0, 0 }), hasNextRoom(false)
 {
 	unitType = UnitType::Hero; // init unitType
 
@@ -16,12 +16,6 @@ Hero::Hero(const UnitData& data,
 
 	effectSprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Hero::FrameWidth, Config::Unit::Hero::FrameHeight }));
 	effectSprite.setOrigin({ Config::Unit::Hero::FrameWidth / 2.f, Config::Unit::Hero::FrameHeight / 2.f });
-}
-
-void Hero::Update(float deltaTime, const Dungeon& dungeon)
-{
-	Unit::Update(deltaTime, dungeon);
-	// Additional hero-specific update logic can be added here
 }
 
 void Hero::UpdateMovement(float deltaTime)
@@ -125,4 +119,98 @@ void Hero::SetNavigationPath(std::vector<sf::Vector2i> path)
 	navigationPath = std::move(path);
 	navigationIndex = navigationPath.size() >= 1 ? 1 : 0;
 	hasNextRoom = false;
+}
+
+void Hero::PrepareNextRoom(const Dungeon& dungeon)
+{
+	if (!IsAlive() || IsAttacking() || HasNextRoom() || navigationPath.size() <= 1)
+	{
+		return;
+	}
+
+	if (navigationIndex >= navigationPath.size())
+	{
+		ClearNavigationPath();
+		return;
+	}
+
+	nextRoom = navigationPath[navigationIndex];
+
+	targetRoom = nextRoom;
+	hasNextRoom = true;
+
+	SetMoveTarget(dungeon.GetRoomCenter(nextRoom));
+}
+
+bool Hero::CheckRoomArrival()
+{
+	if (!hasNextRoom)
+	{
+		return false;
+	}
+
+	const sf::Vector2f difference = targetPosition - position;
+	constexpr float arrivalThreshold = 1.0f;
+	const float distanceSquared = difference.x * difference.x + difference.y * difference.y;
+
+	if (distanceSquared > arrivalThreshold * arrivalThreshold)
+	{
+		return false;
+	}
+
+	position = targetPosition;
+	sprite.setPosition(position);
+
+	currentRoom = nextRoom;
+	targetRoom = nextRoom;
+
+	hasNextRoom = false;
+
+	StopMoving();
+
+	++navigationIndex;
+
+	if (navigationIndex >= navigationPath.size())
+	{
+		navigationPath.clear();
+		navigationIndex = 0;
+	}
+
+	return true;
+}
+
+bool Hero::HasNextRoom() const
+{
+	return hasNextRoom;
+}
+
+bool Hero::HasNavigationPath() const
+{
+	return navigationPath.size() > 1;
+}
+
+void Hero::ClearNavigationPath()
+{
+	navigationPath.clear();
+	navigationIndex = 0;
+	hasNextRoom = false;
+	
+	targetRoom = currentRoom;
+
+	StopMoving();
+}
+
+bool Hero::NeedNavigationPath() const
+{
+	return IsAlive() && !IsAttacking() && !HasNextRoom() && navigationPath.empty();
+}
+
+std::uint32_t Hero::GetId() const
+{
+	return id;
+}
+
+void Hero::SetId(std::uint32_t id)
+{
+	this->id = id;
 }

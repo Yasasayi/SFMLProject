@@ -1,15 +1,219 @@
 #include <algorithm>
 #include <queue>
+#include <stdexcept>
 #include "Dungeon.h"
 
-Dungeon::Dungeon(int size) : size(size), bossRoomPosition({ 0,0 }), rooms(size, std::vector<Room>(size, Room({ 0, 0 })))
+// random dungeon generation to debug pathfinding algorithm
+#include <array>
+#include <iostream>
+#include <stack>
+#include "Utils/Random.h"
+
+Dungeon::Dungeon(int size) : size(size), startRoomPosition({ size - 1, size / 2 }), bossRoomPosition({0, size / 2}), rooms(size, std::vector<Room>(size, Room({0, 0})))
 {
+	if (size <= 0)
+	{
+		throw std::invalid_argument("Dungeon size must be positive");
+	}
+
 	for (int y = 0; y < size; ++y)
 	{
 		for (int x = 0; x < size; ++x)
 		{
 			rooms[y][x] = Room({ x, y });
 		}
+	}
+
+	GenerateTestDungeon();
+}
+
+void Dungeon::OpenPassage(sf::Vector2i first, sf::Vector2i second)
+{
+	if (!IsValidRoom(first) || !IsValidRoom(second))
+	{
+		throw std::out_of_range("Invalid room position");
+	}
+
+	const sf::Vector2i diff = second - first;
+
+	Room& firstRoom = GetRoom(first);
+	Room& secondRoom = GetRoom(second);
+
+	if (diff == sf::Vector2i{0, -1})
+	{
+		firstRoom.SetOpenUp(true);
+		secondRoom.SetOpenDown(true);
+	}
+	else if (diff == sf::Vector2i{0, 1})
+	{
+		firstRoom.SetOpenDown(true);
+		secondRoom.SetOpenUp(true);
+	}
+	else if (diff == sf::Vector2i{-1, 0})
+	{
+		firstRoom.SetOpenLeft(true);
+		secondRoom.SetOpenRight(true);
+	}
+	else if (diff == sf::Vector2i{1, 0})
+	{
+		firstRoom.SetOpenRight(true);
+		secondRoom.SetOpenLeft(true);
+	}
+	else
+	{
+		throw std::invalid_argument("Rooms are not adjacent");
+	}
+}
+
+void Dungeon::GenerateTestDungeon()
+{
+	// Open passages for a simple test dungeon layout
+	//// crossroads
+	//OpenPassage({ 2, 1 }, { 1, 1 });
+	//OpenPassage({ 2, 1 }, { 2, 0 });
+	//// dead end
+	//OpenPassage({ 2, 0 }, { 1, 0 });
+	//OpenPassage({ 1, 0 }, { 0, 0 });
+	//// boss room entrance
+	//OpenPassage({ 1, 1 }, { 1, 2 });
+	//OpenPassage({ 1, 2 }, { 0, 2 });
+	//OpenPassage({ 0, 2 }, { 0, 1 });
+
+	if (size != 10)
+	{
+		throw std::logic_error(
+			"GenerateTestDungeon10x10 requires size 10."
+		);
+	}
+
+	// CloseAllPassages();
+
+	startRoomPosition = { 9, 5 };
+	bossRoomPosition = { 0, 5 };
+
+	const int roomCount = GetRoomCount();
+
+	std::vector<bool> visited(
+		roomCount,
+		false
+	);
+
+	std::vector<sf::Vector2i> stack;
+	stack.reserve(roomCount);
+
+	std::mt19937 randomEngine(20260807);
+
+	const std::array<sf::Vector2i, 4> directions{
+		sf::Vector2i{0, -1},
+		sf::Vector2i{0, 1},
+		sf::Vector2i{-1, 0},
+		sf::Vector2i{1, 0}
+	};
+
+	stack.push_back(startRoomPosition);
+
+	visited[
+		GetRoomIndex(startRoomPosition)
+	] = true;
+
+	int openedPassageCount = 0;
+
+	while (!stack.empty())
+	{
+		const sf::Vector2i current =
+			stack.back();
+
+		std::vector<sf::Vector2i> candidates;
+
+		for (const sf::Vector2i& direction :
+			directions)
+		{
+			const sf::Vector2i neighbor =
+				current + direction;
+
+			if (!IsValidRoom(neighbor))
+			{
+				continue;
+			}
+
+			const int neighborIndex =
+				GetRoomIndex(neighbor);
+
+			if (visited[neighborIndex])
+			{
+				continue;
+			}
+
+			candidates.push_back(neighbor);
+		}
+
+		// 현재 방에서 갈 수 있는 미방문 방이 없으면
+		// 이전 방으로 되돌아간다.
+		if (candidates.empty())
+		{
+			stack.pop_back();
+			continue;
+		}
+
+		std::shuffle(
+			candidates.begin(),
+			candidates.end(),
+			randomEngine
+		);
+
+		const sf::Vector2i selected =
+			candidates.front();
+
+		OpenPassage(
+			current,
+			selected
+		);
+
+		visited[
+			GetRoomIndex(selected)
+		] = true;
+
+		stack.push_back(selected);
+
+		++openedPassageCount;
+
+		std::cout
+			<< "Open passage "
+			<< openedPassageCount
+			<< ": ("
+			<< current.x << ", "
+			<< current.y << ") <-> ("
+			<< selected.x << ", "
+			<< selected.y << ")\n";
+	}
+
+	int generatedRoomCount = 0;
+
+	for (const bool isVisited : visited)
+	{
+		if (isVisited)
+		{
+			++generatedRoomCount;
+		}
+	}
+
+	std::cout
+		<< "Generated rooms: "
+		<< generatedRoomCount
+		<< " / "
+		<< roomCount
+		<< '\n';
+
+	std::cout
+		<< "Opened passages: "
+		<< openedPassageCount
+		<< '\n';
+
+	if (!ValidateConnections())
+	{
+		throw std::runtime_error(
+			"Generated test dungeon is not fully connected."
+		);
 	}
 }
 
@@ -41,9 +245,7 @@ const Room& Dungeon::GetRoom(sf::Vector2i roomPosition) const
 
 bool Dungeon::IsValidRoom(sf::Vector2i roomPosition) const
 {
-	return roomPosition.x >= 0 && roomPosition.x < Config::DungeonColumns &&
-		roomPosition.y >= 0 && roomPosition.y < Config::DungeonRows;
-	// config will be change to size
+	return roomPosition.x >= 0 && roomPosition.x < size && roomPosition.y >= 0 && roomPosition.y < size;
 }
 
 std::vector<sf::Vector2i> Dungeon::GetConnectedRooms(sf::Vector2i roomPosition) const
@@ -105,7 +307,7 @@ sf::Vector2i Dungeon::GetRoomPosition(int index) const
 	return { index % size, index / size };
 }
 
-std::vector<sf::Vector2i> Dungeon::findPath(sf::Vector2i start, sf::Vector2i end) const
+std::vector<sf::Vector2i> Dungeon::findPath(sf::Vector2i start, sf::Vector2i end) const // bfs
 {
 	std::vector<sf::Vector2i> emptyPath;
 
@@ -179,6 +381,11 @@ sf::Vector2f Dungeon::GetRoomCenter(sf::Vector2i roomPosition) const
 	// return { dungeonOrigin.x + roomPosition.x * width + width / 2.f, dungeonOrigin.y + roomPosition.y * height + height / 2.f };
 }
 
+sf::Vector2i Dungeon::GetStartRoom() const
+{
+	return startRoomPosition;
+}
+
 int Dungeon::GetBossRoom() const
 {
 	return GetRoomIndex(bossRoomPosition);
@@ -187,4 +394,104 @@ int Dungeon::GetBossRoom() const
 int Dungeon::GetRoomCount() const
 {
 	return size * size;
+}
+
+bool Dungeon::ValidateConnections() const
+{
+	if (!IsValidRoom(startRoomPosition))
+	{
+		std::cerr
+			<< "Invalid start room: ("
+			<< startRoomPosition.x << ", "
+			<< startRoomPosition.y << ")\n";
+
+		return false;
+	}
+
+	const int roomCount = GetRoomCount();
+
+	std::vector<bool> visited(
+		roomCount,
+		false
+	);
+
+	std::queue<sf::Vector2i> open;
+
+	open.push(startRoomPosition);
+	visited[GetRoomIndex(startRoomPosition)] = true;
+
+	int visitedCount = 0;
+
+	while (!open.empty())
+	{
+		const sf::Vector2i current =
+			open.front();
+
+		open.pop();
+		++visitedCount;
+
+		const auto connectedRooms =
+			GetConnectedRooms(current);
+
+		std::cout
+			<< "Validate room ("
+			<< current.x << ", "
+			<< current.y << "), connections: "
+			<< connectedRooms.size()
+			<< '\n';
+
+		for (const sf::Vector2i& neighbor :
+			connectedRooms)
+		{
+			if (!IsValidRoom(neighbor))
+			{
+				std::cerr
+					<< "Invalid connected room from ("
+					<< current.x << ", "
+					<< current.y << ") to ("
+					<< neighbor.x << ", "
+					<< neighbor.y << ")\n";
+
+				continue;
+			}
+
+			const int neighborIndex =
+				GetRoomIndex(neighbor);
+
+			if (visited[neighborIndex])
+			{
+				continue;
+			}
+
+			visited[neighborIndex] = true;
+			open.push(neighbor);
+		}
+	}
+
+	std::cout
+		<< "Reachable rooms: "
+		<< visitedCount
+		<< " / "
+		<< roomCount
+		<< '\n';
+
+	for (int index = 0;
+		index < roomCount;
+		++index)
+	{
+		if (visited[index])
+		{
+			continue;
+		}
+
+		const sf::Vector2i room =
+			GetRoomPosition(index);
+
+		std::cerr
+			<< "Unreachable room: ("
+			<< room.x << ", "
+			<< room.y << ")\n";
+	}
+
+	return visitedCount == roomCount;
 }
