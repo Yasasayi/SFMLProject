@@ -131,6 +131,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Game\Currency\CurrencyManager.cpp" />
+    <ClCompile Include="Resource\Font\FontManager.cpp" />
+    <ClCompile Include="Game\View\CameraController.cpp" />
     <ClCompile Include="Game\Exploration\ExplorationManager.cpp" />
     <ClCompile Include="Game\Combat\CombatManager.cpp" />
     <ClCompile Include="Dungeon\Room.cpp" />
@@ -143,11 +146,17 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Entities\Unit.cpp" />
     <ClCompile Include="Entities\Monster\Monster.cpp" />
-    <ClCompile Include="Resource\ResourceManager.cpp" />
+    <ClCompile Include="Entities\Monster\MonsterDataLoader.cpp" />
     <ClCompile Include="Resource\Texture\TextureManager.cpp" />
     <ClCompile Include="Game\Wave\WaveManager.cpp" />
+    <ClCompile Include="Resource\Sound\SoundManager.cpp" />
+    <ClCompile Include="Game\Reward\RewardManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Game\Currency\CurrencyManager.h" />
+    <ClInclude Include="Entities\Monster\MonsterData.h" />
+    <ClInclude Include="Resource\Font\FontManager.h" />
+    <ClInclude Include="Game\View\CameraController.h" />
     <ClInclude Include="Game\Exploration\ExplorationManager.h" />
     <ClInclude Include="Game\Combat\CombatManager.h" />
     <ClInclude Include="Entities\DarkLord\DarkLordDataLoader.h" />
@@ -163,8 +172,10 @@
     <ClInclude Include="Entities\Hero\Hero.h" />
     <ClInclude Include="Game\GameConfig.h" />
     <ClInclude Include="Entities\Monster\Monster.h" />
-    <ClInclude Include="Resource\ResourceManager.h" />
+    <ClInclude Include="Entities\Monster\MonsterDataLoader.h" />
     <ClInclude Include="Resource\Texture\TextureManager.h" />
+    <ClInclude Include="Resource\Sound\SoundManager.h" />
+    <ClInclude Include="Game\Reward\RewardManager.h" />
     <ClInclude Include="Utils\json.hpp" />
     <ClInclude Include="Utils\Random.h" />
     <ClInclude Include="Game\Wave\WaveManager.h" />

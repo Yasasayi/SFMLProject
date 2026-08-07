@@ -4,8 +4,7 @@
 #include "Game/GameConfig.h"
 
 Game::Game() : 
-	window(sf::VideoMode({ Config::WindowWidth, Config::WindowHeight }), "Dungeon Maker"), 
-	heroSpawnCount(0), maxHeroSpawnCount(10), spawnTimer(0.f), spawnInterval(1.f), dungeon(10) // temp size = 10
+	window(sf::VideoMode({ Config::WindowWidth, Config::WindowHeight }), "Dungeon Maker"), dungeon(10) // temp size = 10
 {
 	heroDataLoader.LoadFromFile("Data/Entities/heroes.json");
 	darkLordDataLoader.LoadFromFile("Data/Entities/dark_lords.json");
@@ -13,6 +12,16 @@ Game::Game() :
 	explorationManager.Reset(dungeon.GetStartRoom(), dungeon); // Reset exploration manager with the starting room
 
 	SpawnDarkLord(); // Spawn the Dark Lord at the beginning of the game
+
+	// init camera controller
+	cameraController.Initialize(window.getDefaultView());
+	if (darkLord.has_value())
+	{
+		cameraController.SetCenter(darkLord->GetPosition());
+	}
+
+	// init currency
+	currencyManager.Initialize(100); // test initial currency
 }
 Game::~Game() {}
 
@@ -31,15 +40,15 @@ void Game::Run()
 		Update(deltaTime);
 		Render();
 	}
-
 }
 
 void Game::Render()
 {
 	window.clear();
+	window.setView(cameraController.GetView());
 
 	// render dungeon, hero and etc...
-	//dungeon.Render(window, -1, -1); // For now, no hover effect
+	dungeon.Render(window, -1, -1); // For now, no hover effect
 	if (darkLord.has_value())
 	{
 		darkLord->Render(window);
@@ -50,6 +59,7 @@ void Game::Render()
 		hero.Render(window);
 	}
 
+	window.setView(window.getDefaultView());
 	window.display();
 }
 
@@ -61,6 +71,11 @@ void Game::ProcessEvents()
 		{
 			window.close();
 		}
+
+		if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>())
+		{
+			cameraController.HandleZoom(wheel->delta);
+		}
 	}
 }
 
@@ -68,75 +83,21 @@ void Game::Update(float deltaTime)
 {
 	// update dungeon, hero and etc...
 	
-	// spawn heroes(wave) -> UpdateHeroSpawn(deltaTime)
-	if (heroSpawnCount < maxHeroSpawnCount)
+	// spawn heroes(wave)
+	if (const auto spawnHeroId = waveManager.Update(deltaTime))
 	{
-		spawnTimer += deltaTime;
-
-		if (spawnTimer >= spawnInterval)
-		{
-			spawnTimer -= spawnInterval;
-
-			SpawnHero("adventurer");
-
-			++heroSpawnCount;
-		}
+		SpawnHero(spawnHeroId.value());
 	}
-
-	// attack logic will be move to FindTarget() function
-	// hero attack lord
-	//if (lord.IsAlive())
-	//{
-	//	for (Hero& hero : heroes)
-	//	{
-	//		if (!hero.IsAlive())
-	//		{
-	//			continue;
-	//		}
-
-	//		const float distance = hero.GetDistanceTo(lord);
-
-	//		if (distance <= Config::Combat::HeroAttackRange)
-	//		{
-	//			hero.StopMoving();
-	//			hero.StartAttack(lord);
-	//		}
-	//		else if (!hero.IsAttacking())
-	//		{
-	//			hero.SetMoveTarget(lord.GetPosition() - sf::Vector2f{ Config::Combat::HeroAttackRange, 0.f });
-	//		}
-	//	}
-	//}
-	////lord attack hero
-	//if (lord.IsAlive())
-	//{
-	//	for (Hero& hero : heroes)
-	//	{
-	//		if (!hero.IsAlive())
-	//		{
-	//			continue;
-	//		}
-
-	//		const float distance = lord.GetDistanceTo(hero);
-
-	//		if (distance <= Config::Combat::DarkLordAttackRange)
-	//		{
-	//			//lord.StopMoving();
-	//			lord.StartAttack(hero);
-	//			break;
-	//		}
-	//	}
-	//}
 
 	for (auto& hero : heroes)
 	{
 		UpdateHero(hero, deltaTime);
 	}
+	UpdateVillains(deltaTime);
 
-	if (darkLord.has_value())
-	{
-		darkLord->Update(deltaTime, dungeon);
-	}
+	ProcessDeadHeroes(); // Process dead heroes and reward currency
+
+	cameraController.Update(deltaTime);
 }
 
 void Game::SpawnHero(const std::string& heroTypeId)
@@ -197,8 +158,10 @@ void Game::SpawnDarkLord()
 	const sf::Texture& effectTexture = textureManager.GetTexture(data.effectTexturePath);
 
 	const sf::Vector2i bossRoom = dungeon.GetRoomPosition(dungeon.GetBossRoom());
+	sf::Vector2f bossPosition = dungeon.GetRoomCenter(bossRoom);
+	bossPosition.x -= Config::TileSize;
 
-	darkLord.emplace(data, idleTexture, moveTexture, attackTexture, effectTexture, dungeon.GetRoomCenter(bossRoom));
+	darkLord.emplace(data, idleTexture, moveTexture, attackTexture, effectTexture, bossPosition);
 
 	darkLord->SetCurrentRoom(bossRoom);
 }
@@ -248,15 +211,36 @@ void Game::UpdateHero(Hero& hero, float deltaTime)
 {
 	if (!hero.IsAlive())
 	{
-		explorationManager.CancelReservation(hero.GetId());
+		// explorationManager.CancelReservation(hero.GetId());
 
 		return;
 	}
 
-	if (!dungeon.GetRoom(hero.GetCurrentRoom()).HasAliveMonster())
+	const sf::Vector2i currentRoomPosition = hero.GetCurrentRoom();
+	Room& currentRoom = dungeon.GetRoom(currentRoomPosition);
+
+	std::vector<Unit*> possibleTargets;
+
+	if (Monster* monster = currentRoom.GetFirstAliveMonster())
 	{
-		PrepareHeroNavigation(hero);
+		possibleTargets.push_back(monster);
 	}
+
+	if (darkLord.has_value() && darkLord->IsAlive() 
+		&& dungeon.GetRoomIndex(currentRoomPosition) == dungeon.GetBossRoom())
+	{
+		possibleTargets.push_back(&darkLord.value());
+	}
+
+	if (!possibleTargets.empty())
+	{
+		combatManager.UpdateUnit(hero, possibleTargets);
+		hero.Update(deltaTime, dungeon);
+
+		return;
+	}
+
+	PrepareHeroNavigation(hero);
 
 	const sf::Vector2i previousRoom = hero.GetCurrentRoom();
 
@@ -290,6 +274,67 @@ void Game::UpdateHero(Hero& hero, float deltaTime)
 	}
 }
 
+void Game::UpdateVillains(float deltaTime)
+{
+	std::vector<Unit*> possibleTargets;
+
+	for (Hero& hero : heroes)
+	{
+		if (hero.IsAlive())
+		{
+			possibleTargets.push_back(&hero);
+		}
+	}
+
+	for (Hero& hero : heroes)
+	{
+		if (!hero.IsAlive())
+		{
+			continue;
+		}
+
+		Room& currentRoom = dungeon.GetRoom(hero.GetCurrentRoom());
+		Monster* monster = currentRoom.GetFirstAliveMonster();
+
+		if (monster == nullptr)
+		{
+			continue;
+		}
+
+		combatManager.UpdateUnit(*monster, possibleTargets);
+		monster->Update(deltaTime, dungeon);
+	}
+
+	if (darkLord.has_value() && darkLord->IsAlive())
+	{
+		combatManager.UpdateUnit(*darkLord, possibleTargets);
+		darkLord->Update(deltaTime, dungeon);
+	}
+}
+
+void Game::ProcessDeadHeroes()
+{
+	for (const Hero& hero : heroes)
+	{
+		if (hero.IsAlive() || rewardedHeroIds.contains(hero.GetId()))
+		{
+			continue;
+		}
+
+		rewardedHeroIds.insert(hero.GetId());
+
+		explorationManager.CancelReservation(hero.GetId());
+
+		const int soulReward = 10; // Example reward value
+
+		currencyManager.AddSoul(soulReward);
+
+		// debug
+		std::cout << "Hero " << hero.GetId() << " defeated! +" << soulReward << " Soul\n";
+	}
+}
+
+// debug functions
 void Game::PrintDungeonConnections() const
 {
 	for (int y = 0; y < 10; ++y)

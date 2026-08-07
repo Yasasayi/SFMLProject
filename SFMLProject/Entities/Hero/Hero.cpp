@@ -23,7 +23,7 @@ void Hero::UpdateMovement(float deltaTime)
 	const sf::Vector2f direction = targetPosition - position;
 	const float distance = std::sqrt(direction.x * direction.x + direction.y * direction.y);
 
-	if (distance <= 0.f)
+	if (distance <= 0.001f)
 	{
 		return;
 	}

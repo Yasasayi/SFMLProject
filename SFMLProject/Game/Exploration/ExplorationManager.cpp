@@ -1,4 +1,5 @@
 #include <queue>
+#include <algorithm>
 #include "ExplorationManager.h"
 #include "Dungeon/Dungeon.h"
 
@@ -84,6 +85,12 @@ std::vector<sf::Vector2i> ExplorationManager::FindPathToNearestFrontier(sf::Vect
 				hasAvailableExit = true;
 				break;
 			}
+		}
+
+		if (hasAvailableExit)
+		{
+			destination = currentIndex;
+			break;
 		}
 
 		const sf::Vector2i currentRoom = dungeon.GetRoomPosition(currentIndex);

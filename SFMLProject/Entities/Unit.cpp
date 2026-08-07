@@ -94,7 +94,7 @@ void Unit::TakeDamage(int damage)
 
 	hp -= calculatedDamage;
 
-	if (hp < 0)
+	if (hp <= 0)
 	{
 		hp = 0;
 		StopMoving();
@@ -239,12 +239,13 @@ void Unit::UpdateHPBar()
 
 	hpBarBackground.setPosition(hpBarPosition);
 
-	hpBarFill.setPosition(hpBarPosition - sf::Vector2f{ (Config::UI::HpBarWidth - currentWidth) / 2.f, 0.f });
+	//hpBarFill.setPosition(hpBarPosition - sf::Vector2f{ (Config::UI::HpBarWidth - currentWidth) / 2.f, 0.f });
+	hpBarFill.setPosition(hpBarPosition);
 }
 
 void Unit::UpdateAttack(float deltaTime)
 {
-	if (attackTarget == nullptr || !attackTarget->IsAlive() || !IsAlive())
+	if (attackTarget == nullptr || !IsAlive())
 	{
 		FinishAttack();
 		return;
@@ -258,10 +259,13 @@ void Unit::UpdateAttack(float deltaTime)
 
 	if (!attackDamageApplied && progress >= DamageProgress)
 	{
-		attackTarget->TakeDamage(atk);
-		attackDamageApplied = true;
+		if (attackTarget->IsAlive())
+		{
+			attackTarget->TakeDamage(atk);
+			StartEffect();
+		}
 
-		StartEffect();
+		attackDamageApplied = true;
 	}
 
 	if (attackElapsedTime >= attackDuration)

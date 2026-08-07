@@ -1,4 +1,5 @@
 #include <limits>
+#include <iostream> // debug
 #include "CombatManager.h"
 
 bool CombatManager::IsValidTarget(const Unit& attacker, const Unit& target) const
@@ -18,6 +19,24 @@ bool CombatManager::IsValidTarget(const Unit& attacker, const Unit& target) cons
 	}
 
 	return true;
+}
+
+sf::Vector2f CombatManager::CalculateAttackPosition(const Unit& attacker, const Unit& target) const
+{
+	const sf::Vector2f attackerPosition = attacker.GetPosition();
+	const sf::Vector2f targetPosition = target.GetPosition();
+	const sf::Vector2f delta = targetPosition - attackerPosition;
+	const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y);
+
+	if (distance <= 0.001f)
+	{
+		return attackerPosition; // Already at the target's position
+	}
+
+	const sf::Vector2f direction = delta / distance;
+	const float stopDistance = attacker.GetAttackRange() * 0.99f;
+
+	return targetPosition - direction * stopDistance;
 }
 
 void CombatManager::UpdateUnit(Unit& unit, const std::vector<Unit*>& possibleTargets)
@@ -43,7 +62,23 @@ void CombatManager::UpdateUnit(Unit& unit, const std::vector<Unit*>& possibleTar
 	}
 	else
 	{
-		unit.SetMoveTarget(nearestTarget->GetPosition());
+		const sf::Vector2f attackPosition = CalculateAttackPosition(unit, *nearestTarget);
+
+		std::cout
+			<< "unit position: "
+			<< unit.GetPosition().x << ", "
+			<< unit.GetPosition().y
+			<< " / target position: "
+			<< nearestTarget->GetPosition().x << ", "
+			<< nearestTarget->GetPosition().y
+			<< " / attackRange: "
+			<< unit.GetAttackRange()
+			<< " / moveTarget: "
+			<< attackPosition.x << ", "
+			<< attackPosition.y
+			<< '\n';
+
+		unit.SetMoveTarget(attackPosition);
 	}
 }
 

@@ -495,3 +495,81 @@ bool Dungeon::ValidateConnections() const
 
 	return visitedCount == roomCount;
 }
+
+void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY) const
+{
+	const float roomSize = Config::TileSize - Config::TileGap;
+	const float passageThickness = 10.f;
+
+	for (int y = 0; y < size; ++y)
+	{
+		for (int x = 0; x < size; ++x)
+		{
+			// draw passages
+			const sf::Vector2i roomPosition{ x, y };
+			const Room& room = GetRoom(roomPosition);
+			const sf::Vector2f center = GetRoomCenter(roomPosition);
+
+			if (room.IsOpenRight())
+			{
+				const sf::Vector2i rightPosition{ x + 1, y };
+
+				if (IsValidRoom(rightPosition))
+				{
+					const sf::Vector2f rightCenter = GetRoomCenter(rightPosition);
+					const float length = rightCenter.x - center.x;
+
+					sf::RectangleShape passage({ length, passageThickness });
+
+					passage.setOrigin({ 0.f, passageThickness / 2.f });
+					passage.setPosition(center);
+					passage.setFillColor(sf::Color::Red);
+
+					target.draw(passage);
+				}
+			}
+
+			if (room.IsOpenDown())
+			{
+				const sf::Vector2i downPosition{ x, y + 1 };
+
+				if (IsValidRoom(downPosition))
+				{
+					const sf::Vector2f downCenter = GetRoomCenter(downPosition);
+					const float length = downCenter.y - center.y;
+
+					sf::RectangleShape passage({ passageThickness, length });
+
+					passage.setOrigin({ passageThickness / 2.f, 0.f });
+					passage.setPosition(center);
+					passage.setFillColor(sf::Color::Red);
+
+					target.draw(passage);
+				}
+			}
+		}
+	}
+
+	for (int y = 0; y < size; ++y)
+	{
+		for (int x = 0; x < size; ++x)
+		{
+			const sf::Vector2i roomPosition{ x, y };
+			const Room& room = GetRoom(roomPosition);
+
+			const sf::Vector2f center = GetRoomCenter(roomPosition);
+			const float roomSize = Config::TileSize - Config::TileGap;
+
+			sf::RectangleShape roomShape({ roomSize, roomSize });
+
+			roomShape.setOrigin({ roomSize / 2.f, roomSize / 2.f });
+			roomShape.setPosition(center);
+			roomShape.setFillColor({ 40, 40, 40 });
+
+			//roomShape.setOutlineThickness(1.f);
+			//roomShape.setOutlineColor({ 100, 100, 100 });
+
+			target.draw(roomShape);
+		}
+	}
+}
