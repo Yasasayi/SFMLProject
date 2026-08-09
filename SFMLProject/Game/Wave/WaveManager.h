@@ -21,23 +21,28 @@ struct WaveData
 class WaveManager
 {
 private:
-	std::vector<WaveData> waves;
+	WaveData currentWave;
 
-	int currentWaveIndex;
-	int currentSpawnGroupIndex;
-	int spawnedCurrentGroup;
+	int waveLevel = 0;
 
-	float spawnTimer;
-	float waveDelayTimer;
+	int currentSpawnGroupIndex = 0;
+	int spawnedCurrentGroup = 0;
 
-	bool waitingNextWave;
-	bool finished;
+	float spawnTimer = 0.f;
+
+	bool finished = true;
+
+	void GenerateWave();
 public:
 	WaveManager();
 
+	void StartWave(int newWaveLevel);
+
 	std::optional<std::string> Update(float deltaTime);
 
-	int GetCurrentWave() const;
+	int GetWaveLevel() const;
+	int GetSoulReward() const;
+
 	bool IsFinished() const;
 };
 

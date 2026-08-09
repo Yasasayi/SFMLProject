@@ -1,8 +1,8 @@
 {
   "adventurer": {
-    "hp": 100,
-    "atk": 15,
-    "def": 5,
+    "hp": 60,
+    "atk": 5,
+    "def": 1,
     "attackSpeed": 1.0,
     "moveSpeed": 100.0,
     "attackRange": 50.0,

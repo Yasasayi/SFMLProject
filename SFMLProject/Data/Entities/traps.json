@@ -1,0 +1,7 @@
+{
+  "spike_trap": {
+    "damage": 10,
+    "manaCost": 20,
+    "texturePath": "assets/tile/traps/spike_trap.png"
+  }
+}

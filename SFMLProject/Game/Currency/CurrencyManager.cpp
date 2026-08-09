@@ -2,7 +2,7 @@
 
 void CurrencyManager::Initialize(int InitialMana)
 {
-	soul = 0;
+	soul = 60;
 	mana = InitialMana;
 }
 

@@ -4,6 +4,7 @@
 #include <vector>
 
 class Monster;
+class Trap;
 
 class Room // room is a node in the dungeon graph
 {
@@ -15,7 +16,8 @@ private:
 	bool openLeft = false;
 	bool openRight = false;
 
-	std::vector<Monster*> monsters; // List of monsters in the room
+	Monster* monster;
+	Trap* trap;
 public:
 	explicit Room(sf::Vector2i position);
 
@@ -31,8 +33,21 @@ public:
 	void SetOpenLeft(bool open);
 	void SetOpenRight(bool open);
 
-	void AddMonster(Monster& monster);
+	// monster
+	bool PlaceMonster(Monster& monster);
+	void ClearMonster();
 
+	Monster* GetMonster() const;
 	Monster* GetFirstAliveMonster() const;
+
+	bool HasMonster() const;
 	bool HasAliveMonster() const;
+
+	// trap
+	bool PlaceTrap(Trap& trap);
+	void ClearTrap();
+
+	Trap* GetTrap() const;
+
+	bool HasTrap() const;
 };

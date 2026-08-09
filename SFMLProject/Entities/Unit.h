@@ -89,7 +89,7 @@ public:
 	virtual ~Unit() = default;
 
 	// update and render methods
-	void Update(float deltaTime, const Dungeon& dungeon);
+	void Update(float deltaTime);
 	virtual void Render(sf::RenderTarget& target) const;
 
 	// move methods
@@ -110,6 +110,7 @@ public:
 
 	// setters
 	void SetCurrentRoom(const sf::Vector2i& room);
+	void SetPosition(const sf::Vector2f& position);
 
 	// other methods
 	bool StartAttack(Unit& target);

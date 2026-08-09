@@ -25,6 +25,7 @@ public:
 	void GenerateTestDungeon(); // for test pathfinding algorithm
 
 	sf::Vector2f GridToWorld(sf::Vector2i gridPosion) const;
+	std::optional<sf::Vector2i> WorldToGrid(sf::Vector2f worldPosition) const;
 
 	Room& GetRoom(sf::Vector2i roomPosition); // non-const version(can be called on non-const Dungeon)
 	const Room& GetRoom(sf::Vector2i roomPosition) const; // const version(can be called on const Dungeon)

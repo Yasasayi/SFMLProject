@@ -1,0 +1,15 @@
+{
+    "slime": {
+        "hp": 300,
+        "atk": 35,
+        "def": 3,
+        "moveSpeed": 0.0,
+        "attackSpeed": 1.0,
+        "attackRange": 50.0,
+        "soulCost": 20,
+        "idleTexturePath": "Assets/Monster/slime/slime_idle.png",
+        "moveTexturePath": "Assets/Monster/slime/slime_idle.png",
+        "attackTexturePath": "Assets/Monster/slime/slime_attack.png",
+        "effectTexturePath": "Assets/Monster/slime/slime_effect.png"
+    }
+}

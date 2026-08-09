@@ -3,6 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <unordered_set>
 #include <vector>
+#include <memory>
 #include <optional>
 #include <cstdint>
 #include "Dungeon/Dungeon.h"
@@ -12,6 +13,8 @@
 #include "Entities/Monster/MonsterDataLoader.h"
 #include "Entities/DarkLord/DarkLord.h"
 #include "Entities/DarkLord/DarkLordDataLoader.h"
+#include "Entities/Trap/Trap.h"
+#include "Entities/Trap/TrapDataLoader.h"
 #include "Resource/Texture/TextureManager.h"
 #include "Resource/Sound/SoundManager.h"
 #include "Resource/Font/FontManager.h"
@@ -20,6 +23,8 @@
 #include "Game/View/CameraController.h"
 #include "Game/Wave/WaveManager.h"
 #include "Game/Currency/CurrencyManager.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/UI/UIManager.h"
 
 class Game
 {
@@ -27,20 +32,26 @@ private:
 	// window
 	sf::RenderWindow window;
 
-	// managers
+	// data loaders and managers
 	HeroDataLoader heroDataLoader;
 	DarkLordDataLoader darkLordDataLoader;
+	MonsterDataLoader monsterDataLoader;
+	TrapDataLoader trapDataLoader;
 	TextureManager textureManager;
 	ExplorationManager explorationManager;
 	CombatManager combatManager;
 	CameraController cameraController;
 	WaveManager waveManager;
 	CurrencyManager currencyManager;
+	StageManager stageManager;
+	UIManager uiManager;
 
 	// game objects
 	Dungeon dungeon;
 	std::optional<DarkLord> darkLord;
 	std::vector<Hero> heroes;
+	std::vector<std::unique_ptr<Monster>> monsters;
+	std::vector<std::unique_ptr<Trap>> traps;
 
 	// hero spawn control
 	void SpawnHero(const std::string& heroTypeId);
@@ -56,17 +67,33 @@ private:
 	void Update(float deltaTime);
 	void UpdateVillains(float deltaTime);
 	void UpdateHero(Hero& hero, float deltaTime); // for hero pathfinding algorithm
+	void UpdateDay(float deltaTime);
+	void UpdateNight(float deltaTime);
 
 	// dark lord spawn
 	void SpawnDarkLord();
 	void PrintDungeonConnections() const; // for debug
 	void PrintTestPath() const; // for debug
 
+	// place and remove monster
+	bool PlaceMonster(const std::string& monsterId, sf::Vector2i roomPosition);
+	void RemoveDeadMonsters();
+
+	// place trap
+	bool PlaceTrap(const std::string& trapId, sf::Vector2i roomPosition);
+
 	// wave methods
 	std::unordered_set<std::uint32_t> rewardedHeroIds; // dead heroes
 	void ProcessDeadHeroes();
+	bool AreAllHeroesDead() const;
+	void StartNextDay();
 
+	// game speed
+	float gameSpeed = 1.0f; // Default game speed
 
+	// other methods
+	void SeperateHeroes();
+	PlacementCategory selectedPlacement;
 public:
 	Game();
 	~Game();

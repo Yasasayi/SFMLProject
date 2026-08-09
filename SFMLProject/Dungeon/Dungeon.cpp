@@ -225,6 +225,31 @@ sf::Vector2f Dungeon::GridToWorld(sf::Vector2i gridPosition) const
 	};
 }
 
+std::optional<sf::Vector2i> Dungeon::WorldToGrid(sf::Vector2f worldPosition) const
+{
+	const float localX = worldPosition.x - Config::GridStartX;
+
+	const float localY = worldPosition.y - Config::GridStartY;
+
+	if (localX < 0.f || localY < 0.f)
+	{
+		return std::nullopt;
+	}
+
+	const sf::Vector2i roomPosition
+	{
+		static_cast<int>(localX / Config::TileSize),
+		static_cast<int>(localY / Config::TileSize)
+	};
+
+	if (!IsValidRoom(roomPosition))
+	{
+		return std::nullopt;
+	}
+
+	return roomPosition;
+}
+
 Room& Dungeon::GetRoom(sf::Vector2i roomPosition)
 {
 	if (!IsValidRoom(roomPosition))

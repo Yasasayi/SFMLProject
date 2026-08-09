@@ -1,0 +1,54 @@
+#include "StageManager.h"
+
+int StageManager::GetCurrentStage() const
+{
+	return currentStage;
+}
+
+int StageManager::GetCurrentDay() const
+{
+	return currentDay;
+}
+
+int StageManager::GetWaveLevel() const
+{
+	return (currentStage - 1) * DaysPerStage + currentDay;
+}
+
+bool StageManager::IsDay() const
+{
+	return phase == GamePhase::Day;
+}
+
+bool StageManager::IsNight() const
+{
+	return phase == GamePhase::Night;
+}
+
+bool StageManager::IsGameOver() const
+{
+	return phase == GamePhase::GameOver;
+}
+
+void StageManager::StartDay()
+{
+	++currentDay;
+	phase = GamePhase::Day;
+}
+
+void StageManager::StartNight()
+{
+	phase = GamePhase::Night;
+}
+
+void StageManager::StartNextStage()
+{
+	++currentStage;
+	currentDay = 0;
+	StartNight();
+}
+
+void StageManager::GameOver()
+{
+	phase = GamePhase::GameOver;
+}

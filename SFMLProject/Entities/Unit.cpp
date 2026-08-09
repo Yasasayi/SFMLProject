@@ -49,7 +49,7 @@ void Unit::Render(sf::RenderTarget& target) const
 
 }
 
-void Unit::Update(float deltaTime, const Dungeon& dungeon)
+void Unit::Update(float deltaTime)
 {
 	if (!IsAlive())
 	{
@@ -338,6 +338,17 @@ const sf::Vector2i& Unit::GetCurrentRoom() const
 void Unit::SetCurrentRoom(const sf::Vector2i& room)
 {
 	currentRoom = room;
+}
+
+void Unit::SetPosition(const sf::Vector2f& position) // to seperate units
+{
+	const sf::Vector2f offset = position - this->position;
+
+	this->position = position;
+
+	targetPosition += offset;
+
+	sprite.setPosition(this->position);
 }
 
 Unit* Unit::GetAttackTarget() const

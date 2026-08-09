@@ -9,7 +9,7 @@ namespace Config
 	inline constexpr int DungeonRows = 3;
 	inline constexpr int DungeonColumns = 5;
 	// tile size
-	inline constexpr float TileSize = 128.f;
+	inline constexpr float TileSize = 256.f;
 	inline constexpr float TileGap = 8.f;
 	// grid start position
 	inline constexpr float GridStartX = 200.f;
@@ -39,10 +39,10 @@ namespace Config
 			inline constexpr unsigned int FrameWidth = 96;
 			inline constexpr unsigned int FrameHeight = 96;
 
-			inline constexpr unsigned int IdleFrameCount = 4;
+			inline constexpr unsigned int IdleFrameCount = 9;
 			inline constexpr unsigned int MoveFrameCount = 6;
 
-			inline constexpr float IdleFrameDuration = 0.2f;
+			inline constexpr float IdleFrameDuration = 0.1f;
 			inline constexpr float MoveFrameDuration = 0.1f;
 			inline constexpr float AttackFrameDuration = 0.08f;
 		}

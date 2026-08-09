@@ -1,7 +1,7 @@
 #include "Room.h"
 #include "Entities/Monster/Monster.h"
 
-Room::Room(sf::Vector2i position) : gridPosition(position) {}
+Room::Room(sf::Vector2i position) : gridPosition(position), monster(nullptr), trap(nullptr) {}
 
 const sf::Vector2i& Room::GetGridPosition() const
 {
@@ -48,31 +48,76 @@ void Room::SetOpenRight(bool open)
 	openRight = open;
 }
 
-void Room::AddMonster(Monster& monster)
+bool Room::PlaceMonster(Monster& monster)
 {
-	monsters.push_back(&monster);
+	if (this->monster != nullptr)
+	{
+		return false;
+	}
+
+	this->monster = &monster;
+	 
+	return true;
+}
+
+void Room::ClearMonster()
+{
+	monster = nullptr;
+}
+
+Monster* Room::GetMonster() const
+{
+	return monster;
 }
 
 Monster* Room::GetFirstAliveMonster() const
 {
-	for (const auto& monster : monsters)
+	if (monster == nullptr)
 	{
-		if (monster->IsAlive())
-		{
-			return monster;
-		}
+		return nullptr;
 	}
-	return nullptr;
+
+	if (!monster->IsAlive())
+	{
+		return nullptr;
+	}
+
+	return monster;
+}
+
+bool Room::HasMonster() const
+{
+	return monster != nullptr;
 }
 
 bool Room::HasAliveMonster() const
 {
-	for (const auto& monster : monsters)
+	return monster != nullptr && monster->IsAlive();
+}
+
+bool Room::PlaceTrap(Trap& trap)
+{
+	if (this->trap != nullptr)
 	{
-		if (monster->IsAlive())
-		{
-			return true;
-		}
+		return false;
 	}
-	return false;
+
+	this->trap = &trap;
+
+	return true;
+}
+
+void Room::ClearTrap()
+{
+	trap = nullptr;
+}
+
+Trap* Room::GetTrap() const
+{
+	return trap;
+}
+
+bool Room::HasTrap() const
+{
+	return trap != nullptr;
 }

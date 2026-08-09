@@ -1,1 +1,67 @@
+#include <fstream>
+#include <stdexcept>
+#include <utility>
 #include "MonsterDataLoader.h"
+#include "Utils/json.hpp"
+
+void MonsterDataLoader::LoadFromFile(const std::string& filePath)
+{
+	std::ifstream file(filePath);
+	if (!file.is_open())
+	{
+		throw std::runtime_error("Could not open monster data file: " + filePath);
+	}
+
+	nlohmann::json jsonData;
+
+	try
+	{
+		file >> jsonData;
+	}
+	catch (const nlohmann::json::parse_error& e)
+	{
+		throw std::runtime_error("JSON parse error in hero data file: " + std::string(e.what()));
+	}
+
+	if (!jsonData.is_object())
+	{
+		throw std::runtime_error("Invalid hero data format in file: " + filePath);
+	}
+
+	monsterDataMap.clear();
+
+	try
+	{
+		for (const auto& [monsterId, monsterDataJson] : jsonData.items())
+		{
+			UnitData unitData = monsterDataJson.get<UnitData>();
+
+			const auto& [iterator, inserted] = monsterDataMap.emplace(monsterId, std::move(unitData));
+			if (!inserted)
+			{
+				throw std::runtime_error("Duplicate monster ID found in monster data file: " + monsterId);
+			}
+		}
+	}
+	catch (const nlohmann::json::type_error& e)
+	{
+		throw std::runtime_error("JSON type error in hero data file: " + std::string(e.what()));
+	}
+}
+
+const UnitData& MonsterDataLoader::GetMonsterData(const std::string& monsterId) const
+{
+	const auto it = monsterDataMap.find(monsterId);
+
+	if (it == monsterDataMap.end())
+	{
+		throw std::runtime_error("Monster ID not found: " + monsterId);
+	}
+
+	return it->second;
+}
+
+bool MonsterDataLoader::Contains(const std::string& monsterId) const
+{
+	return monsterDataMap.contains(monsterId);
+}

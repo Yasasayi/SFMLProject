@@ -6,7 +6,7 @@ struct MonsterData
 {
 	UnitData unitData;
 
-	// int soulCost = 0;
+	int soulCost = 0;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(MonsterData, unitData)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(MonsterData, unitData, soulCost)
