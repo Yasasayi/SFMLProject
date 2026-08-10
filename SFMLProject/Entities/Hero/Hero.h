@@ -2,6 +2,7 @@
 
 #include <vector>
 #include "Entities/Unit.h"
+#include "Entities/Hero/HeroData.h"
 
 class Dungeon;
 
@@ -19,7 +20,7 @@ private:
 	void UpdateMovement(float deltaTime) override;
 	void UpdateAnimation(float deltaTime) override;
 public:
-	Hero(const UnitData& data, 
+	Hero(const HeroData& data, 
 		const sf::Texture& idleTexture, 
 		const sf::Texture& moveTexture, 
 		const sf::Texture& attackTexture,

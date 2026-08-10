@@ -1,11 +1,15 @@
 #include <stdexcept>
-#include "Game/UI/InGameHUD.h"
 #include "UIManager.h"
+#include "Game/UI/MainMenuUI.h"
+#include "Game/UI/InGameHUD.h"
 
 UIManager::UIManager() {}
 UIManager::~UIManager() = default;
 
-void UIManager::Initialize(const std::string& fontPath)
+void UIManager::Initialize(
+    const std::string& fontPath,
+    const std::vector<std::string>& monsterIds,
+    const std::vector<std::string>& trapIds)
 {
     if (!font.openFromFile(fontPath))
     {
@@ -14,47 +18,91 @@ void UIManager::Initialize(const std::string& fontPath)
             fontPath
         );
     }
-
-    inGameHUD = std::make_unique<InGameHUD>(font);
+    
+	mainMenu = std::make_unique<MainMenuUI>(font);
+    inGameHUD = std::make_unique<InGameHUD>(font, monsterIds, trapIds);
 }
 
 void UIManager::Update(
     sf::Vector2f mousePosition,
     const StageManager& stageManager,
     const CurrencyManager& currencyManager,
-    float gameSpeed)
+    float gameSpeed,
+    bool hasSaveData)
 {
-    if (currentScreen == UIScreen::InGame)
+    switch (currentScreen)
     {
-        inGameHUD->Update(
-            mousePosition,
-            stageManager,
-            currencyManager,
-            gameSpeed
-        );
+        case UIScreen::MainMenu:
+			mainMenu->Update(mousePosition, hasSaveData);
+            break;
+        case UIScreen::InGame:
+            inGameHUD->Update(
+                mousePosition,
+                stageManager,
+                currencyManager,
+                gameSpeed
+            );
+            break;
+        case UIScreen::Shop:
+            // shopUI->Update(mousePosition);
+            break;
+        case UIScreen::Reward:
+            // rewardUI->Update(mousePosition);
+            break;
+        case UIScreen::GameOver:
+            // gameOverUI->Update(mousePosition);
+            break;
+        default:
+            throw std::runtime_error("Unknown UI screen");
     }
 }
 
 std::optional<UIAction> UIManager::HandleMousePressed(sf::Vector2f mousePosition)
 {
-    if (currentScreen == UIScreen::InGame)
+    switch (currentScreen)
     {
-        return
-            inGameHUD->HandleMousePressed(
-                mousePosition
-            );
-    }
+        case UIScreen::MainMenu:
+            return mainMenu->HandleMousePressed(mousePosition);
+        case UIScreen::InGame:
+            return inGameHUD->HandleMousePressed(mousePosition);
+        case UIScreen::Shop:
+            // return shopUI->HandleMousePressed(mousePosition);
+            break;
+        case UIScreen::Reward:
+            // return rewardUI->HandleMousePressed(mousePosition);
+            break;
+        case UIScreen::GameOver:
+            // return gameOverUI->HandleMousePressed(mousePosition);
+            break;
+        default:
+            throw std::runtime_error("Unknown UI screen");
+	}
 
     return std::nullopt;
 }
 
-void UIManager::Render(
-    sf::RenderTarget& target) const
+void UIManager::Render(sf::RenderTarget& target) const
 {
-    if (currentScreen == UIScreen::InGame)
+    switch (currentScreen)
     {
-        inGameHUD->Render(target);
-    }
+        case UIScreen::MainMenu:
+            mainMenu->Render(target);
+            break;
+        case UIScreen::InGame:
+            inGameHUD->Render(target);
+            break;
+        case UIScreen::Shop:
+            // shopUI->Render(target);
+            break;
+        case UIScreen::Reward:
+            // rewardUI->Render(target);
+            break;
+        case UIScreen::GameOver:
+            // gameOverUI->Render(target);
+            break;
+        default:
+            throw std::runtime_error("Unknown UI screen");
+	}
 }
 
 void UIManager::SetScreen(UIScreen screen)
@@ -70,4 +118,14 @@ UIScreen UIManager::GetCurrentScreen() const
 const InGameHUD& UIManager::GetInGameHUD() const
 {
     return *inGameHUD;
+}
+
+std::optional<PlacementSelection> UIManager::ConsumeSelection()
+{
+    if (currentScreen == UIScreen::InGame)
+    {
+        return inGameHUD->ConsumeSelection();
+    }
+
+    return std::nullopt;
 }

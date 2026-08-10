@@ -13,6 +13,9 @@ private:
 	static constexpr float minZoom = 0.5f; // Minimum zoom level
 	static constexpr float maxZoom = 3.0f; // Maximum zoom level
 	static constexpr float zoomFactor = 1.1f; // Zoom factor for each zoom action
+
+	sf::FloatRect bounds;
+	void ClampToBounds();
 public:
 	void Initialize(const sf::View& defaultView);
 	void SetCenter(const sf::Vector2f& center);
@@ -20,5 +23,6 @@ public:
 	void HandleZoom(float wheelDelta);
 
 	const sf::View& GetView() const;
+	void SetBounds(const sf::FloatRect& newBounds);
 };
 

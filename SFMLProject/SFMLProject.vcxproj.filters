@@ -93,6 +93,15 @@
     <ClCompile Include="Game\UI\InGameHUD.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Game\UI\BackgroundManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Save\SaveManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\UI\MainMenuUI.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Entities\Unit.h">
@@ -195,6 +204,18 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Game\UI\UITypes.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\BackgroundManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\SaveManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\SaveData.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\MainMenuUI.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>

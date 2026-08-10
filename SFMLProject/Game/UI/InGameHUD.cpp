@@ -4,9 +4,13 @@
 #include "Game/Currency/CurrencyManager.h"
 #include "InGameHUD.h"
 
-InGameHUD::InGameHUD(const sf::Font& font)
-    :
-    font(font),
+#include <iostream> // debug
+
+InGameHUD::InGameHUD(
+    const sf::Font& font,
+    const std::vector<std::string>& monsterIds,
+    const std::vector<std::string>& trapIds)
+    : font(font), monsterIds(monsterIds), trapIds(trapIds),
 
     stageText(font, "", 20),
     phaseText(font, "", 22),
@@ -151,11 +155,18 @@ void InGameHUD::Update(sf::Vector2f mousePosition, const StageManager& stageMana
 
 	const bool canPlace = stageManager.IsNight();
 
-    monsterButton.SetSelected(selection == PlacementCategory::Monster);
+    monsterButton.SetSelected(category == PlacementCategory::Monster);
 	monsterButton.SetEnabled(canPlace);
 
-    trapButton.SetSelected(selection == PlacementCategory::Trap);
+    trapButton.SetSelected(category == PlacementCategory::Trap);
 	trapButton.SetEnabled(canPlace);
+
+    if (!canPlace)
+    {
+        category = PlacementCategory::None;
+		selection.reset();
+        ClosePlacementList();
+	}
 
     speed1Button.SetSelected(currentGameSpeed == 1.f);
     speed2Button.SetSelected(currentGameSpeed == 2.f);
@@ -166,20 +177,84 @@ void InGameHUD::Update(sf::Vector2f mousePosition, const StageManager& stageMana
     speed1Button.Update(mousePosition);
     speed2Button.Update(mousePosition);
     speed4Button.Update(mousePosition);
+
+    const std::vector<std::string>* ids = nullptr;
+
+    if (category == PlacementCategory::Monster)
+    {
+        ids = &monsterIds;
+    }
+    else if (category == PlacementCategory::Trap)
+    {
+        ids = &trapIds;
+    }
+
+    for (std::size_t i = 0; i < placementButtons.size(); ++i)
+    {
+        if (ids != nullptr)
+        {
+			// std::cout << "Placement Button " << i << ": " << (*ids)[i] << ", Selected: " << ((*ids)[i] == selectedId) << std::endl; // Debug output
+            placementButtons[i].SetSelected((*ids)[i] == selectedId);
+		}
+
+		placementButtons[i].Update(mousePosition);
+	}
 }
 
 std::optional<UIAction> InGameHUD::HandleMousePressed(sf::Vector2f mousePosition)
 {
+	const std::vector<std::string>* ids = nullptr;
+
+    if (category == PlacementCategory::Monster)
+    {
+        ids = &monsterIds;
+    }
+    else if (category == PlacementCategory::Trap)
+    {
+        ids = &trapIds;
+	}
+
+    if (ids != nullptr)
+    {
+        for (std::size_t i = 0; i < placementButtons.size(); ++i)
+        {
+            if (placementButtons[i].Contains(mousePosition))
+            {
+				selectedId = (*ids)[i];
+                selection = PlacementSelection{ category, selectedId };
+                return UIAction::None;
+			}
+        }
+	}
+
     if (monsterButton.Contains(mousePosition))
     {
-        selection = PlacementCategory::Monster;
+        if (category == PlacementCategory::Monster)
+        {
+            category = PlacementCategory::None;
+            ClosePlacementList();
+        }
+        else
+        {
+            category = PlacementCategory::Monster;
+            OpenPlacementList();
+        }
 
         return UIAction::SelectMonster;
     }
 
     if (trapButton.Contains(mousePosition))
     {
-        selection = PlacementCategory::Trap;
+        if (category == PlacementCategory::Trap)
+        {
+            category = PlacementCategory::None;
+            ClosePlacementList();
+        }
+        else
+        {
+            category = PlacementCategory::Trap;
+            OpenPlacementList();
+        }
 
         return UIAction::SelectTrap;
     }
@@ -202,8 +277,7 @@ std::optional<UIAction> InGameHUD::HandleMousePressed(sf::Vector2f mousePosition
     return std::nullopt;
 }
 
-void InGameHUD::Render(
-    sf::RenderTarget& target) const
+void InGameHUD::Render(sf::RenderTarget& target) const
 {
     target.draw(topPanel);
     target.draw(bottomPanel);
@@ -216,12 +290,76 @@ void InGameHUD::Render(
     monsterButton.Render(target);
     trapButton.Render(target);
 
+    for (const Button& button : placementButtons)
+    {
+        button.Render(target);
+	}
+
     speed1Button.Render(target);
     speed2Button.Render(target);
     speed4Button.Render(target);
 }
 
-PlacementCategory InGameHUD::GetSelection() const
+PlacementCategory InGameHUD::GetCategory() const
 {
-    return selection;
+    return category;
+}
+
+std::optional<PlacementSelection> InGameHUD::ConsumeSelection()
+{
+    if (!selection.has_value())
+    {
+        return std::nullopt;
+	}
+
+	auto result = selection;
+
+	selection.reset();
+
+    return result;
+}
+
+void InGameHUD::OpenPlacementList()
+{
+    placementButtons.clear();
+
+    const std::vector<std::string>* ids = nullptr;
+
+    if (category == PlacementCategory::Monster)
+    {
+        ids = &monsterIds;
+    }
+    else if (category == PlacementCategory::Trap)
+    {
+        ids = &trapIds;
+    }
+    else
+    {
+        return;
+    }
+
+    float x = 18.f;
+
+    const float y = static_cast<float>(Config::WindowHeight) - 110.f;
+
+    for (const std::string& id : *ids)
+    {
+        placementButtons.emplace_back(
+            font,
+            id,
+            16
+        );
+
+        Button& button = placementButtons.back();
+
+        button.SetSize({ 130.f, 36.f });
+        button.SetPosition({ x, y });
+
+        x += 138.f;
+    }
+}
+
+void InGameHUD::ClosePlacementList()
+{
+    placementButtons.clear();
 }

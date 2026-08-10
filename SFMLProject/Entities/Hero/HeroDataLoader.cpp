@@ -50,7 +50,7 @@ void HeroDataLoader::LoadFromFile(const std::string& filePath)
 	}
 }
 
-const UnitData& HeroDataLoader::GetHeroData(const std::string& heroId) const
+const HeroData& HeroDataLoader::GetHeroData(const std::string& heroId) const
 {
 	const auto it = heroDataMap.find(heroId);
 

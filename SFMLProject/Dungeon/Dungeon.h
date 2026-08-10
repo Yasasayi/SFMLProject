@@ -40,8 +40,8 @@ public:
 	
 	sf::Vector2i GetStartRoom() const;
 	int GetBossRoom() const;
-
 	int GetRoomCount() const;
+	int GetSize() const;
 
 	void Render(sf::RenderTarget& target, int hoverX, int hoverY) const;
 

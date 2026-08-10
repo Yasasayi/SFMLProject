@@ -1,13 +1,13 @@
 #include "Hero.h"
 #include "Dungeon/Dungeon.h"
 
-Hero::Hero(const UnitData& data, 
+Hero::Hero(const HeroData& data, 
 	const sf::Texture& idleTexture, 
 	const sf::Texture& moveTexture, 
 	const sf::Texture& attackTexture,
 	const sf::Texture& effectTexture,
 	sf::Vector2f startPosition) 
-	: Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition), id(0), navigationIndex(0), nextRoom({ 0, 0 }), hasNextRoom(false)
+	: Unit(data.unitData, idleTexture, moveTexture, attackTexture, effectTexture, startPosition), id(0), navigationIndex(0), nextRoom({ 0, 0 }), hasNextRoom(false)
 {
 	unitType = UnitType::Hero; // init unitType
 

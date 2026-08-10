@@ -1,13 +1,13 @@
 #include "DarkLord.h"
 #include "Game/GameConfig.h"
 
-DarkLord::DarkLord(const UnitData& data, 
+DarkLord::DarkLord(const DarkLordData& data, 
 	const sf::Texture& idleTexture, 
 	const sf::Texture& moveTexture, 
 	const sf::Texture& attackTexture,
 	const sf::Texture& effectTexture,
 	sf::Vector2f startPosition) :
-	Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition)
+	Unit(data.unitData, idleTexture, moveTexture, attackTexture, effectTexture, startPosition)
 {
 	unitType = UnitType::Villain; // init unitType
 

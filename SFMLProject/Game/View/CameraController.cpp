@@ -1,4 +1,5 @@
 #include <cmath>
+#include <algorithm>
 #include <SFML/Window/Keyboard.hpp>
 #include "CameraController.h"
 
@@ -47,6 +48,7 @@ void CameraController::Update(float deltaTime)
 	movement /= length; // Normalize the movement vector
 
 	view.move(movement * moveSpeed * zoomLevel * deltaTime);
+	ClampToBounds();
 }
 
 void CameraController::HandleZoom(float wheelDelta)
@@ -75,9 +77,39 @@ void CameraController::HandleZoom(float wheelDelta)
 
 		zoomLevel = newZoom;
 	}
+
+	ClampToBounds();
 }
 
 const sf::View& CameraController::GetView() const
 {
 	return view;
+}
+
+void CameraController::SetBounds(const sf::FloatRect& newBounds)
+{
+	bounds = newBounds;
+	ClampToBounds();
+}
+
+void CameraController::ClampToBounds()
+{
+	sf::Vector2f center = view.getCenter();
+	const sf::Vector2f viewSize = view.getSize();
+
+	const float halfWidth = viewSize.x * 0.5f;
+
+	const float halfHeight = viewSize.y * 0.5f;
+
+	const float minX = bounds.position.x + halfWidth;
+
+	const float maxX = bounds.position.x + bounds.size.x - halfWidth;
+
+	const float minY = bounds.position.y + halfHeight;
+	const float maxY = bounds.position.y + bounds.size.y - halfHeight;
+
+	center.x = std::clamp(center.x, minX, maxX);
+	center.y = std::clamp(center.y, minY, maxY);
+
+	view.setCenter(center);
 }

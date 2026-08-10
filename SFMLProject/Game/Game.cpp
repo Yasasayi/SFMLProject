@@ -5,7 +5,7 @@
 
 Game::Game() : 
 	window(sf::VideoMode({ Config::WindowWidth, Config::WindowHeight }), "Dungeon Maker"), dungeon(10), // temp size = 10
-	selectedPlacement(PlacementCategory::None)
+	backgroundManager(textureManager)
 {
 	heroDataLoader.LoadFromFile("Data/Entities/heroes.json");
 	darkLordDataLoader.LoadFromFile("Data/Entities/dark_lords.json");
@@ -27,7 +27,14 @@ Game::Game() :
 	currencyManager.Initialize(100); // test initial currency
 
 	// init ui
-	uiManager.Initialize("assets/font/neodgm.ttf");
+	uiManager.Initialize(
+		"assets/font/neodgm.ttf", 
+		monsterDataLoader.GetAllMonsterIds(), 
+		trapDataLoader.GetAllTrapIds());
+
+	// init background texture
+	InitializeDungeonBackground();
+
 }
 Game::~Game() {}
 
@@ -52,29 +59,39 @@ void Game::Run()
 void Game::Render()
 {
 	window.clear();
-	window.setView(cameraController.GetView());
 
-	// render dungeon, hero and etc...
-	dungeon.Render(window, -1, -1); // For now, no hover effect
+	const UIScreen screen = uiManager.GetCurrentScreen();
 
-	for (const auto& trap : traps)
+	if (screen == UIScreen::InGame) // world view
 	{
-		trap->Render(window);
+		window.setView(cameraController.GetView());
+		backgroundManager.Render(window);
+		dungeon.Render(window, -1, -1); // For now, no hover effect
+
+		for (const auto& trap : traps)
+		{
+			trap->Render(window);
+		}
+
+		for (const auto& monster : monsters)
+		{
+			monster->Render(window);
+		}
+
+		if (darkLord.has_value())
+		{
+			darkLord->Render(window);
+		}
+
+		for (auto& hero : heroes)
+		{
+			hero.Render(window);
+		}
 	}
-
-	for (const auto& monster : monsters)
+	else // default view
 	{
-		monster->Render(window);
-	}
-
-	if (darkLord.has_value())
-	{
-		darkLord->Render(window);
-	}
-
-	for (auto& hero : heroes)
-	{
-		hero.Render(window);
+		window.setView(window.getDefaultView());
+		backgroundManager.Render(window);
 	}
 
 	window.setView(window.getDefaultView());
@@ -109,7 +126,7 @@ void Game::ProcessEvents()
 					StartNextDay();
 				}
 			}
-			// change game speed
+			// change game speed - debug
 			if (keyPressed->scancode ==
 				sf::Keyboard::Scancode::Num1)
 			{
@@ -138,11 +155,24 @@ void Game::ProcessEvents()
 				{
 					switch (action.value())
 					{
+						// main menu
+						case UIAction::NewGame:
+							// start new game
+							break;
+						case UIAction::ContinueGame:
+							// load last save
+							break;
+						case UIAction::LoadGame:
+							// load saves
+							break;
+						case UIAction::ExitGame:
+							// exit game
+							window.close();
+							break;
+						// in game
 						case UIAction::SelectMonster:
-							selectedPlacement = PlacementCategory::Monster;
 							break;
 						case UIAction::SelectTrap:
-							selectedPlacement = PlacementCategory::Trap;
 							break;
 						case UIAction::Speed1:
 							gameSpeed = 1.f;
@@ -155,6 +185,13 @@ void Game::ProcessEvents()
 							break;
 						default:
 							break;
+					}
+
+					const auto placement = uiManager.ConsumeSelection();
+
+					if (placement.has_value())
+					{
+						selectedPlacement = placement.value();
 					}
 
 					continue;
@@ -176,13 +213,13 @@ void Game::ProcessEvents()
 
 			if (mouse->button == sf::Mouse::Button::Left)
 			{
-				if (selectedPlacement == PlacementCategory::Monster)
+				if (selectedPlacement.category == PlacementCategory::Monster)
 				{
-					PlaceMonster("slime", roomPosition.value());
+					PlaceMonster(selectedPlacement.id, roomPosition.value());
 				}
-				else if (selectedPlacement == PlacementCategory::Trap)
+				else if (selectedPlacement.category == PlacementCategory::Trap)
 				{
-					PlaceTrap("spike_trap", roomPosition.value());
+					PlaceTrap(selectedPlacement.id, roomPosition.value());
 				}
 			}
 		}
@@ -192,25 +229,29 @@ void Game::ProcessEvents()
 
 void Game::Update(float deltaTime)
 {
-	// update dungeon, hero and etc...
-	if (stageManager.IsDay())
-	{
-		UpdateDay(deltaTime);
-	}
-	else if (stageManager.IsNight())
-	{
-		UpdateNight(deltaTime);
-	}
+	const UIScreen screen = uiManager.GetCurrentScreen();
 
-	if (window.hasFocus())
+	if (screen == UIScreen::InGame)
 	{
-		cameraController.Update(deltaTime); // move camera
+		if (stageManager.IsDay())
+		{
+			UpdateDay(deltaTime);
+		}
+		else if (stageManager.IsNight())
+		{
+			UpdateNight(deltaTime);
+		}
+
+		if (window.hasFocus())
+		{
+			cameraController.Update(deltaTime); // move camera
+		}
 	}
 
 	const sf::Vector2f mousePixel = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window));
 	const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), cameraController.GetView());
 
-	uiManager.Update(mousePosition, stageManager, currencyManager, gameSpeed);
+	uiManager.Update(mousePosition, stageManager, currencyManager, gameSpeed, false);
 }
 
 void Game::SpawnHero(const std::string& heroTypeId)
@@ -220,12 +261,11 @@ void Game::SpawnHero(const std::string& heroTypeId)
 		throw std::runtime_error("Hero ID not found: " + heroTypeId);
 	}
 
-	const UnitData& data = heroDataLoader.GetHeroData(heroTypeId);
-	const sf::Texture& idleTexture = textureManager.GetTexture(data.idleTexturePath);
-	const sf::Texture& moveTexture = textureManager.GetTexture(data.moveTexturePath);
-	const sf::Texture& attackTexture = textureManager.GetTexture(data.attackTexturePath);
-	const sf::Texture& effectTexture = textureManager.GetTexture(data.effectTexturePath);
-
+	const HeroData& data = heroDataLoader.GetHeroData(heroTypeId);
+	const sf::Texture& idleTexture = textureManager.GetTexture(data.unitData.idleTexturePath);
+	const sf::Texture& moveTexture = textureManager.GetTexture(data.unitData.moveTexturePath);
+	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
+	const sf::Texture& effectTexture = textureManager.GetTexture(data.unitData.effectTexturePath);
 	const sf::Vector2f spawnPosition = dungeon.GetRoomCenter(dungeon.GetStartRoom());
 
 	heroes.emplace_back(data, idleTexture, moveTexture, attackTexture, effectTexture, spawnPosition);
@@ -243,12 +283,11 @@ void Game::SpawnHero(const std::string& heroId, sf::Vector2f position)
 		throw std::runtime_error("Hero ID not found: " + heroId);
 	}
 
-	const UnitData& data = heroDataLoader.GetHeroData(heroId);
-	const sf::Texture& idleTexture = textureManager.GetTexture(data.idleTexturePath);
-	const sf::Texture& moveTexture = textureManager.GetTexture(data.moveTexturePath);
-	const sf::Texture& attackTexture = textureManager.GetTexture(data.attackTexturePath);
-	const sf::Texture& effectTexture = textureManager.GetTexture(data.effectTexturePath);
-
+	const HeroData& data = heroDataLoader.GetHeroData(heroId);
+	const sf::Texture& idleTexture = textureManager.GetTexture(data.unitData.idleTexturePath);
+	const sf::Texture& moveTexture = textureManager.GetTexture(data.unitData.moveTexturePath);
+	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
+	const sf::Texture& effectTexture = textureManager.GetTexture(data.unitData.effectTexturePath);
 	heroes.emplace_back(data, idleTexture, moveTexture, attackTexture, effectTexture, position);
 }
 
@@ -264,12 +303,11 @@ void Game::SpawnDarkLord()
 		throw std::runtime_error("Dark Lord ID not found: " + darkLordId);
 	}
 
-	const UnitData& data = darkLordDataLoader.GetDarkLordData(darkLordId);
-	const sf::Texture& idleTexture = textureManager.GetTexture(data.idleTexturePath);
-	const sf::Texture& moveTexture = textureManager.GetTexture(data.moveTexturePath);
-	const sf::Texture& attackTexture = textureManager.GetTexture(data.attackTexturePath);
-	const sf::Texture& effectTexture = textureManager.GetTexture(data.effectTexturePath);
-
+	const DarkLordData& data = darkLordDataLoader.GetDarkLordData(darkLordId);
+	const sf::Texture& idleTexture = textureManager.GetTexture(data.unitData.idleTexturePath);
+	const sf::Texture& moveTexture = textureManager.GetTexture(data.unitData.moveTexturePath);
+	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
+	const sf::Texture& effectTexture = textureManager.GetTexture(data.unitData.effectTexturePath);
 	const sf::Vector2i bossRoom = dungeon.GetRoomPosition(dungeon.GetBossRoom());
 	sf::Vector2f bossPosition = dungeon.GetRoomCenter(bossRoom);
 	bossPosition.x -= Config::TileSize;
@@ -303,19 +341,19 @@ bool Game::PlaceMonster(const std::string& monsterId, sf::Vector2i roomPosition)
 		return false;
 	}
 
-	const UnitData& data = monsterDataLoader.GetMonsterData(monsterId);
+	const MonsterData& data = monsterDataLoader.GetMonsterData(monsterId);
 
-	constexpr int soulCost = 20; // 임시
+	const int soulCost = data.soulCost; // 임시
 
 	if (!currencyManager.SpendSoul(soulCost))
 	{
 		return false;
 	}
 
-	const sf::Texture& idleTexture = textureManager.GetTexture(data.idleTexturePath);
-	const sf::Texture& moveTexture = textureManager.GetTexture(data.moveTexturePath);
-	const sf::Texture& attackTexture = textureManager.GetTexture(data.attackTexturePath);
-	const sf::Texture& effectTexture = textureManager.GetTexture(data.effectTexturePath);
+	const sf::Texture& idleTexture = textureManager.GetTexture(data.unitData.idleTexturePath);
+	const sf::Texture& moveTexture = textureManager.GetTexture(data.unitData.moveTexturePath);
+	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
+	const sf::Texture& effectTexture = textureManager.GetTexture(data.unitData.effectTexturePath);
 	const sf::Vector2f position = dungeon.GetRoomCenter(roomPosition);
 
 	auto monster =
@@ -753,6 +791,40 @@ void Game::SeperateHeroes()
 			heroB.SetPosition(heroB.GetPosition() - push);
 		}
 	}
+}
+
+void Game::InitializeDungeonBackground()
+{
+	const float dungeonSize = static_cast<float>(dungeon.GetSize()) * Config::TileSize;
+	const float backgroundWidth = dungeonSize * 4.5f;
+	const float backgroundHeight = dungeonSize * 4.5f;
+
+	const sf::Vector2f backgroundPosition =
+	{
+		Config::GridStartX - (backgroundWidth - dungeonSize) * 0.5f,
+		Config::GridStartY - (backgroundHeight - dungeonSize) * 0.5f
+	};
+
+	backgroundManager.SetBackground(
+		BackgroundType::Dungeon,
+		backgroundPosition,
+		{
+			backgroundWidth,
+			backgroundHeight
+		}
+	);
+
+	const float cameraMargin = 300.f;
+
+	cameraController.SetBounds(
+		sf::FloatRect(
+			backgroundPosition + sf::Vector2f(cameraMargin * 5.f, cameraMargin * 5.f),
+			{
+				backgroundWidth - cameraMargin * 10.f,
+				backgroundHeight - cameraMargin * 10.f
+			}
+		)
+	);
 }
 
 // debug functions

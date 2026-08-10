@@ -48,7 +48,7 @@ void DarkLordDataLoader::LoadFromFile(const std::string& filePath)
 	}
 }
 
-const UnitData& DarkLordDataLoader::GetDarkLordData(const std::string& darkLordId) const
+const DarkLordData& DarkLordDataLoader::GetDarkLordData(const std::string& darkLordId) const
 {
 	const auto it = darkLordDataMap.find(darkLordId);
 

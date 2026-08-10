@@ -50,6 +50,25 @@ void Button::Update(sf::Vector2f mousePosition)
 {
     hovered = Contains(mousePosition);
 
+    if (!enabled)
+    {
+        hovered = false;
+
+        background.setFillColor(
+            sf::Color(35, 35, 35, 180)
+        );
+
+        background.setOutlineColor(
+            sf::Color(70, 70, 70)
+        );
+
+        text.setFillColor(
+            sf::Color(120, 120, 120)
+        );
+
+        return;
+    }
+
     if (selected)
     {
         background.setOutlineColor(
@@ -74,25 +93,6 @@ void Button::Update(sf::Vector2f mousePosition)
         background.setOutlineColor(
             sf::Color(110, 95, 80)
         );
-    }
-
-    if (!enabled)
-    {
-        hovered = false;
-
-        background.setFillColor(
-            sf::Color(35, 35, 35, 180)
-        );
-
-        background.setOutlineColor(
-            sf::Color(70, 70, 70)
-        );
-
-        text.setFillColor(
-            sf::Color(120, 120, 120)
-        );
-
-        return;
     }
 }
 

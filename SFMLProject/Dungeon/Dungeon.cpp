@@ -147,8 +147,6 @@ void Dungeon::GenerateTestDungeon()
 			candidates.push_back(neighbor);
 		}
 
-		// 현재 방에서 갈 수 있는 미방문 방이 없으면
-		// 이전 방으로 되돌아간다.
 		if (candidates.empty())
 		{
 			stack.pop_back();
@@ -521,6 +519,11 @@ bool Dungeon::ValidateConnections() const
 	return visitedCount == roomCount;
 }
 
+int Dungeon::GetSize() const
+{
+	return size;
+}
+
 void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY) const
 {
 	const float roomSize = Config::TileSize - Config::TileGap;
@@ -575,6 +578,7 @@ void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY) const
 		}
 	}
 
+	// draw rooms
 	for (int y = 0; y < size; ++y)
 	{
 		for (int x = 0; x < size; ++x)
@@ -589,10 +593,10 @@ void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY) const
 
 			roomShape.setOrigin({ roomSize / 2.f, roomSize / 2.f });
 			roomShape.setPosition(center);
-			roomShape.setFillColor({ 40, 40, 40 });
+			roomShape.setFillColor(sf::Color::Transparent);
 
-			//roomShape.setOutlineThickness(1.f);
-			//roomShape.setOutlineColor({ 100, 100, 100 });
+			roomShape.setOutlineThickness(3.f);
+			roomShape.setOutlineColor({ 100, 100, 100 });
 
 			target.draw(roomShape);
 		}

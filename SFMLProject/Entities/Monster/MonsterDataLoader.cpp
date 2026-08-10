@@ -49,7 +49,7 @@ void MonsterDataLoader::LoadFromFile(const std::string& filePath)
 	}
 }
 
-const UnitData& MonsterDataLoader::GetMonsterData(const std::string& monsterId) const
+const MonsterData& MonsterDataLoader::GetMonsterData(const std::string& monsterId) const
 {
 	const auto it = monsterDataMap.find(monsterId);
 
@@ -64,4 +64,17 @@ const UnitData& MonsterDataLoader::GetMonsterData(const std::string& monsterId) 
 bool MonsterDataLoader::Contains(const std::string& monsterId) const
 {
 	return monsterDataMap.contains(monsterId);
+}
+
+std::vector<std::string> MonsterDataLoader::GetAllMonsterIds() const
+{
+	std::vector<std::string> monsterIds;
+	monsterIds.reserve(monsterDataMap.size());
+
+	for (const auto& [monsterId, _] : monsterDataMap)
+	{
+		monsterIds.push_back(monsterId);
+	}
+
+	return monsterIds;
 }

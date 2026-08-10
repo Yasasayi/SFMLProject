@@ -25,6 +25,7 @@
 #include "Game/Currency/CurrencyManager.h"
 #include "Game/Stage/StageManager.h"
 #include "Game/UI/UIManager.h"
+#include "Game/UI/BackgroundManager.h"
 
 class Game
 {
@@ -45,6 +46,7 @@ private:
 	CurrencyManager currencyManager;
 	StageManager stageManager;
 	UIManager uiManager;
+	BackgroundManager backgroundManager;
 
 	// game objects
 	Dungeon dungeon;
@@ -91,9 +93,12 @@ private:
 	// game speed
 	float gameSpeed = 1.0f; // Default game speed
 
+	// background texture
+	void InitializeDungeonBackground();
+
 	// other methods
 	void SeperateHeroes();
-	PlacementCategory selectedPlacement;
+	PlacementSelection selectedPlacement;
 public:
 	Game();
 	~Game();

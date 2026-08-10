@@ -5,9 +5,6 @@ namespace Config
 	// window size
 	inline constexpr unsigned int WindowWidth = 1280;
 	inline constexpr unsigned int WindowHeight = 720;
-	// dungeon size
-	inline constexpr int DungeonRows = 3;
-	inline constexpr int DungeonColumns = 5;
 	// tile size
 	inline constexpr float TileSize = 256.f;
 	inline constexpr float TileGap = 8.f;

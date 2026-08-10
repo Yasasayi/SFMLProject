@@ -1,16 +1,17 @@
 #include "Monster.h"
 #include "Game/GameConfig.h"
 
-Monster::Monster(const UnitData& data, 
+Monster::Monster(const MonsterData& data, 
 	const sf::Texture& idleTexture, 
 	const sf::Texture& moveTexture, 
 	const sf::Texture& attackTexture, 
 	const sf::Texture& effectTexture,
 	sf::Vector2f startPosition) :
-	Unit(data, idleTexture, moveTexture, attackTexture, effectTexture, startPosition) 
+	Unit(data.unitData, idleTexture, moveTexture, attackTexture, effectTexture, startPosition) 
 {	
 	unitType = UnitType::Villain; // init unitType
 
+	sprite.setScale({ -1.f, 1.f }); // Flip the sprite horizontally
 	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Monster::FrameWidth, Config::Unit::Monster::FrameHeight }));
 	sprite.setOrigin({ Config::Unit::Monster::FrameWidth / 2.f, Config::Unit::Monster::FrameHeight / 2.f });
 

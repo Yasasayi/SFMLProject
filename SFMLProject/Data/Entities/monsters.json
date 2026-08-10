@@ -1,15 +1,75 @@
 {
-    "slime": {
-        "hp": 300,
-        "atk": 35,
-        "def": 3,
-        "moveSpeed": 0.0,
-        "attackSpeed": 1.0,
-        "attackRange": 50.0,
-        "soulCost": 20,
-        "idleTexturePath": "Assets/Monster/slime/slime_idle.png",
-        "moveTexturePath": "Assets/Monster/slime/slime_idle.png",
-        "attackTexturePath": "Assets/Monster/slime/slime_attack.png",
-        "effectTexturePath": "Assets/Monster/slime/slime_effect.png"
-    }
+  "slime": {
+    "hp": 300,
+    "atk": 35,
+    "def": 3,
+    "moveSpeed": 0.0,
+    "attackSpeed": 1.0,
+    "attackRange": 50.0,
+    "soulCost": 20,
+    "idleTexturePath": "assets/monster/slime/slime_idle.png",
+    "moveTexturePath": "assets/monster/slime/slime_idle.png",
+    "attackTexturePath": "assets/monster/slime/slime_attack.png",
+    "effectTexturePath": "assets/monster/slime/slime_effect.png"
+  },
+
+  "goblin": {
+    "hp": 45,
+    "atk": 8,
+    "def": 1,
+    "moveSpeed": 0.0,
+    "attackSpeed": 1.2,
+    "attackRange": 55.0,
+    "soulCost": 30,
+
+    "idleTexturePath": "assets/monster/goblin/goblin_idle.png",
+    "moveTexturePath": "assets/monster/goblin/goblin_idle.png",
+    "attackTexturePath": "assets/monster/goblin/goblin_attack.png",
+    "effectTexturePath": "assets/monster/goblin/goblin_effect.png"
+  },
+
+  "imp": {
+    "hp": 35,
+    "atk": 11,
+    "def": 0,
+    "moveSpeed": 0.0,
+    "attackSpeed": 1.5,
+    "attackRange": 60.0,
+    "soulCost": 35,
+
+    "idleTexturePath": "assets/monster/imp/imp_idle.png",
+    "moveTexturePath": "assets/monster/imp/imp_idle.png",
+    "attackTexturePath": "assets/monster/imp/imp_attack.png",
+    "effectTexturePath": "assets/monster/imp/imp_effect.png"
+  },
+
+  "orc": {
+    "hp": 80,
+    "atk": 13,
+    "def": 3,
+    "moveSpeed": 0.0,
+    "attackSpeed": 0.85,
+    "attackRange": 55.0,
+    "soulCost": 50,
+
+    "idleTexturePath": "assets/monster/orc/orc_idle.png",
+    "moveTexturePath": "assets/monster/orc/orc_idle.png",
+    "attackTexturePath": "assets/monster/orc/orc_attack.png",
+    "effectTexturePath": "assets/monster/orc/orc_effect.png"
+  },
+
+  "golem": {
+    "hp": 150,
+    "atk": 16,
+    "def": 7,
+    "moveSpeed": 0.0,
+    "attackSpeed": 0.6,
+    "attackRange": 60.0,
+    "soulCost": 80,
+
+    "idleTexturePath": "assets/monster/golem/golem_idle.png",
+    "moveTexturePath": "assets/monster/golem/golem_idle.png",
+    "attackTexturePath": "assets/monster/golem/golem_attack.png",
+    "effectTexturePath": "assets/monster/golem/golem_effect.png"
+  }
 }

@@ -2,6 +2,8 @@
 
 #include <SFML/Graphics.hpp>
 #include <optional>
+#include <vector>
+#include <string>
 #include "Game/UI/UITypes.h"
 #include "Game/UI/Button.h"
 
@@ -28,12 +30,24 @@ private:
     Button speed2Button;
     Button speed4Button;
 
-    PlacementCategory selection = PlacementCategory::None;
+	std::vector<Button> placementButtons;
+
+    PlacementCategory category = PlacementCategory::None;
+	std::optional<PlacementSelection> selection;
+	std::string selectedId;
+
+	const std::vector<std::string> monsterIds;
+	const std::vector<std::string> trapIds;
 
     float currentGameSpeed = 1.f;
 
+    void OpenPlacementList();
+	void ClosePlacementList();
 public:
-    explicit InGameHUD(const sf::Font& font);
+    explicit InGameHUD(
+        const sf::Font& font, 
+        const std::vector<std::string>& monsterIds, 
+        const std::vector<std::string>& trapIds);
 
     void Update(
         sf::Vector2f mousePosition,
@@ -46,5 +60,6 @@ public:
 
     void Render(sf::RenderTarget& target) const;
 
-    PlacementCategory GetSelection() const;
+    PlacementCategory GetCategory() const;
+	std::optional<PlacementSelection> ConsumeSelection();
 };

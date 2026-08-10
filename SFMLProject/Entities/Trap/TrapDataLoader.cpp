@@ -74,3 +74,16 @@ bool TrapDataLoader::Contains(
 {
     return trapDataMap.contains(trapId);
 }
+
+std::vector<std::string> TrapDataLoader::GetAllTrapIds() const
+{
+    std::vector<std::string> trapIds;
+    trapIds.reserve(trapDataMap.size());
+
+    for (const auto& [trapId, _] : trapDataMap)
+    {
+        trapIds.push_back(trapId);
+    }
+
+    return trapIds;
+}
