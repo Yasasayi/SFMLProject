@@ -95,6 +95,10 @@ private:
 
 	// background texture
 	void InitializeDungeonBackground();
+	void InitializeMainMenuBackground();
+
+	// main menu
+	void StartNewGame();
 
 	// other methods
 	void SeperateHeroes();

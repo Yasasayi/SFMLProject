@@ -4,10 +4,12 @@
 #include <memory>
 #include <optional>
 #include "Game/UI/UITypes.h"
+#include "Resource/Texture/TextureManager.h"
 #include "Entities/Monster/MonsterDataLoader.h"
 #include "Entities/Trap/TrapDataLoader.h"
 
 // main menu
+class IntroUI;
 class MainMenuUI;
 
 // in game
@@ -22,6 +24,7 @@ private:
     UIScreen currentScreen = UIScreen::MainMenu;
 
 	std::unique_ptr<MainMenuUI> mainMenu;
+	std::unique_ptr<IntroUI> introUI;
     std::unique_ptr<InGameHUD> inGameHUD;
 public:
     UIManager();
@@ -30,15 +33,21 @@ public:
     void Initialize(
         const std::string& fontPath, 
         const std::vector<std::string>& monsterIds,
-        const std::vector<std::string>& trapIds);
+        const std::vector<std::string>& trapIds,
+        TextureManager& textureManager);
 
     void Update(
+		float deltaTime,
         sf::Vector2f mousePosition,
         const StageManager& stageManager,
         const CurrencyManager& currencyManager,
         float gameSpeed,
-		bool hasSaveData
+		bool hasSaveData,
+		bool introFastForward
     );
+
+	bool IsIntroFinished() const;
+	void ResetIntro();
 
     std::optional<UIAction> HandleMousePressed(sf::Vector2f mousePosition);
     void Render(sf::RenderTarget& target) const;

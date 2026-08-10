@@ -104,6 +104,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir);C:\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -136,6 +137,7 @@
     <ClCompile Include="Game\Currency\CurrencyManager.cpp" />
     <ClCompile Include="Game\UI\InGameHUD.cpp" />
     <ClCompile Include="Game\UI\MainMenuUI.cpp" />
+    <ClCompile Include="Game\UI\IntroUI.cpp" />
     <ClCompile Include="Resource\Font\FontManager.cpp" />
     <ClCompile Include="Game\View\CameraController.cpp" />
     <ClCompile Include="Game\Exploration\ExplorationManager.cpp" />
@@ -171,6 +173,7 @@
     <ClInclude Include="Game\UI\InGameHUD.h" />
     <ClInclude Include="Game\UI\UITypes.h" />
     <ClInclude Include="Game\UI\MainMenuUI.h" />
+    <ClInclude Include="Game\UI\IntroUI.h" />
     <ClInclude Include="Resource\Font\FontManager.h" />
     <ClInclude Include="Game\View\CameraController.h" />
     <ClInclude Include="Game\Exploration\ExplorationManager.h" />

@@ -21,6 +21,7 @@ enum class UIAction
 
 enum class UIScreen
 {
+    Intro,
     MainMenu,
     LoadSave,
     InGame,

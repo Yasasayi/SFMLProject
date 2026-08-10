@@ -12,10 +12,6 @@ Game::Game() :
 	monsterDataLoader.LoadFromFile("Data/Entities/monsters.json");
 	trapDataLoader.LoadFromFile("Data/Entities/traps.json");
 
-	explorationManager.Reset(dungeon.GetStartRoom(), dungeon); // Reset exploration manager with the starting room
-
-	SpawnDarkLord(); // Spawn the Dark Lord at the beginning of the game
-
 	// init camera controller
 	cameraController.Initialize(window.getDefaultView());
 	if (darkLord.has_value())
@@ -23,17 +19,16 @@ Game::Game() :
 		cameraController.SetCenter(darkLord->GetPosition());
 	}
 
-	// init currency
-	currencyManager.Initialize(100); // test initial currency
-
 	// init ui
 	uiManager.Initialize(
 		"assets/font/neodgm.ttf", 
 		monsterDataLoader.GetAllMonsterIds(), 
-		trapDataLoader.GetAllTrapIds());
+		trapDataLoader.GetAllTrapIds(),
+		textureManager);
 
 	// init background texture
-	InitializeDungeonBackground();
+	InitializeMainMenuBackground();
+	// InitializeDungeonBackground();
 
 }
 Game::~Game() {}
@@ -114,10 +109,23 @@ void Game::ProcessEvents()
 		// zoom in/out
 		if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>())
 		{
-			cameraController.HandleZoom(wheel->delta);
+			if (uiManager.GetCurrentScreen() == UIScreen::InGame)
+			{
+				cameraController.HandleZoom(wheel->delta);
+			}
 		}
 		if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
 		{
+			// skip intro
+			if (uiManager.GetCurrentScreen() == UIScreen::Intro)
+			{
+				if (keyPressed->scancode == sf::Keyboard::Scancode::Escape)
+				{
+					StartNewGame(); // start new game after intro
+				}
+
+				continue;
+			}
 			// start day
 			if (keyPressed->scancode == sf::Keyboard::Scancode::Enter)
 			{
@@ -125,22 +133,6 @@ void Game::ProcessEvents()
 				{
 					StartNextDay();
 				}
-			}
-			// change game speed - debug
-			if (keyPressed->scancode ==
-				sf::Keyboard::Scancode::Num1)
-			{
-				gameSpeed = 1.f;
-			}
-			if (keyPressed->scancode ==
-				sf::Keyboard::Scancode::Num2)
-			{
-				gameSpeed = 2.f;
-			}
-			if (keyPressed->scancode ==
-				sf::Keyboard::Scancode::Num3)
-			{
-				gameSpeed = 4.f;
 			}
 		}
 		if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>())
@@ -157,13 +149,17 @@ void Game::ProcessEvents()
 					{
 						// main menu
 						case UIAction::NewGame:
-							// start new game
+							// start intro
+							// uiManager.ResetIntro();
+							uiManager.SetScreen(UIScreen::Intro);
 							break;
 						case UIAction::ContinueGame:
 							// load last save
+							// LoadLastSave();
 							break;
 						case UIAction::LoadGame:
 							// load saves
+							// LoadGame();
 							break;
 						case UIAction::ExitGame:
 							// exit game
@@ -248,10 +244,17 @@ void Game::Update(float deltaTime)
 		}
 	}
 
-	const sf::Vector2f mousePixel = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window));
-	const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), cameraController.GetView());
+	// const sf::Vector2f mousePixel = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window));
+	// const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), cameraController.GetView());
+	const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), window.getDefaultView());
+	const bool introFastForward = sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Space);
 
-	uiManager.Update(mousePosition, stageManager, currencyManager, gameSpeed, false);
+	uiManager.Update(deltaTime, mousePosition, stageManager, currencyManager, gameSpeed, false, introFastForward);
+
+	if (uiManager.GetCurrentScreen() == UIScreen::Intro && uiManager.IsIntroFinished())
+	{
+		StartNewGame(); // start new game after intro
+	}
 }
 
 void Game::SpawnHero(const std::string& heroTypeId)
@@ -343,7 +346,7 @@ bool Game::PlaceMonster(const std::string& monsterId, sf::Vector2i roomPosition)
 
 	const MonsterData& data = monsterDataLoader.GetMonsterData(monsterId);
 
-	const int soulCost = data.soulCost; // 임시
+	const int soulCost = data.soulCost;
 
 	if (!currencyManager.SpendSoul(soulCost))
 	{
@@ -450,7 +453,6 @@ bool Game::PlaceTrap(const std::string& trapId, sf::Vector2i roomPosition)
 
 	if (!room.PlaceTrap(*trapPtr))
 	{
-		// 배치 실패 시 Mana 환불
 		currencyManager.AddMana(data.manaCost);
 		return false;
 	}
@@ -825,6 +827,48 @@ void Game::InitializeDungeonBackground()
 			}
 		)
 	);
+}
+
+void Game::InitializeMainMenuBackground()
+{
+	backgroundManager.SetBackground(
+		BackgroundType::MainMenu,
+		{ 0.f, 0.f },
+		{
+			static_cast<float>(Config::WindowWidth),
+			static_cast<float>(Config::WindowHeight)
+		}
+	);
+}
+
+void Game::StartNewGame()
+{
+	heroes.clear();
+	monsters.clear();
+	traps.clear();
+
+	darkLord.reset();
+
+	selectedPlacement = {};
+	rewardedHeroIds.clear();
+
+	nextHeroId = 1;
+	gameSpeed = 1.0f;
+
+	currencyManager.Initialize(100);
+	explorationManager.Reset(dungeon.GetStartRoom(), dungeon);
+	stageManager.Reset();
+
+	SpawnDarkLord();
+
+	if (darkLord.has_value())
+	{
+		cameraController.SetCenter(darkLord->GetPosition());
+	}
+
+	InitializeDungeonBackground();
+
+	uiManager.SetScreen(UIScreen::InGame);
 }
 
 // debug functions

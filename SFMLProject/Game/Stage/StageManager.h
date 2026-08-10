@@ -29,5 +29,6 @@ public:
 	void StartNight();
 	void StartNextStage();
 	void GameOver();
+	void Reset();
 };
 

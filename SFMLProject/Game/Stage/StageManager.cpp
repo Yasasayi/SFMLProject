@@ -52,3 +52,10 @@ void StageManager::GameOver()
 {
 	phase = GamePhase::GameOver;
 }
+
+void StageManager::Reset()
+{
+	currentStage = 1;
+	currentDay = 0;
+	phase = GamePhase::Night;
+}
