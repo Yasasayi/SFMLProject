@@ -24,11 +24,14 @@ public:
 	bool IsDay() const;
 	bool IsNight() const;
 	bool IsGameOver() const;
+	bool IsStageCleared() const;
 
 	void StartDay();
 	void StartNight();
 	void StartNextStage();
+	void RestartStage();
 	void GameOver();
+
 	void Reset();
 };
 

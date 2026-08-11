@@ -132,12 +132,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Game\UI\GameOverUI.cpp" />
     <ClCompile Include="Game\UI\BackgroundManager.cpp" />
     <ClCompile Include="Game\UI\Button.cpp" />
     <ClCompile Include="Game\Currency\CurrencyManager.cpp" />
     <ClCompile Include="Game\UI\InGameHUD.cpp" />
     <ClCompile Include="Game\UI\MainMenuUI.cpp" />
     <ClCompile Include="Game\UI\IntroUI.cpp" />
+    <ClCompile Include="Game\UI\LobbyUI.cpp" />
     <ClCompile Include="Resource\Font\FontManager.cpp" />
     <ClCompile Include="Game\View\CameraController.cpp" />
     <ClCompile Include="Game\Exploration\ExplorationManager.cpp" />
@@ -162,8 +164,10 @@
     <ClCompile Include="Entities\Trap\TrapDataLoader.cpp" />
     <ClCompile Include="Game\UI\UIManager.cpp" />
     <ClCompile Include="Game\Save\SaveManager.cpp" />
+    <ClCompile Include="Game\UI\RewardUI.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Game\UI\GameOverUI.h" />
     <ClInclude Include="Game\Save\SaveData.h" />
     <ClInclude Include="Game\UI\BackgroundManager.h" />
     <ClInclude Include="Game\UI\Button.h" />
@@ -174,6 +178,7 @@
     <ClInclude Include="Game\UI\UITypes.h" />
     <ClInclude Include="Game\UI\MainMenuUI.h" />
     <ClInclude Include="Game\UI\IntroUI.h" />
+    <ClInclude Include="Game\UI\LobbyUI.h" />
     <ClInclude Include="Resource\Font\FontManager.h" />
     <ClInclude Include="Game\View\CameraController.h" />
     <ClInclude Include="Game\Exploration\ExplorationManager.h" />
@@ -200,6 +205,7 @@
     <ClInclude Include="Entities\Trap\TrapDataLoader.h" />
     <ClInclude Include="Game\UI\UIManager.h" />
     <ClInclude Include="Game\Save\SaveManager.h" />
+    <ClInclude Include="Game\UI\RewardUI.h" />
     <ClInclude Include="Utils\json.hpp" />
     <ClInclude Include="Utils\Random.h" />
     <ClInclude Include="Game\Wave\WaveManager.h" />

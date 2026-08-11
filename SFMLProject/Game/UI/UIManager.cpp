@@ -2,6 +2,9 @@
 #include "UIManager.h"
 #include "Game/UI/IntroUI.h"
 #include "Game/UI/MainMenuUI.h"
+#include "Game/UI/LobbyUI.h"
+#include "Game/UI/RewardUI.h"
+#include "Game/UI/GameOverUI.h"
 #include "Game/UI/InGameHUD.h"
 
 UIManager::UIManager() {}
@@ -23,6 +26,9 @@ void UIManager::Initialize(
     
 	introUI = std::make_unique<IntroUI>(font);
 	mainMenu = std::make_unique<MainMenuUI>(font, textureManager);
+	lobbyUI = std::make_unique<LobbyUI>(font);
+	rewardUI = std::make_unique<RewardUI>(font);
+	gameOverUI = std::make_unique<GameOverUI>(font);
     inGameHUD = std::make_unique<InGameHUD>(font, monsterIds, trapIds);
 }
 
@@ -31,18 +37,22 @@ void UIManager::Update(
     sf::Vector2f mousePosition,
     const StageManager& stageManager,
     const CurrencyManager& currencyManager,
+	const RewardManager& rewardManager,
     float gameSpeed,
     bool hasSaveData,
     bool introFastForward)
 {
     switch (currentScreen)
     {
-	    case UIScreen::Intro:
-			introUI->Update(deltaTime, introFastForward);
-            break;
         case UIScreen::MainMenu:
 			mainMenu->Update(mousePosition, hasSaveData);
             break;
+	    case UIScreen::Intro:
+			introUI->Update(deltaTime, introFastForward);
+            break;
+        case UIScreen::Lobby:
+            lobbyUI->Update(mousePosition, stageManager, rewardManager);
+			break;
         case UIScreen::InGame:
             inGameHUD->Update(
                 mousePosition,
@@ -55,10 +65,10 @@ void UIManager::Update(
             // shopUI->Update(mousePosition);
             break;
         case UIScreen::Reward:
-            // rewardUI->Update(mousePosition);
+            rewardUI->Update(mousePosition, stageManager.GetCurrentStage(), rewardManager);
             break;
         case UIScreen::GameOver:
-            // gameOverUI->Update(mousePosition);
+            gameOverUI->Update(mousePosition, rewardManager);
             break;
         default:
             throw std::runtime_error("Unknown UI screen");
@@ -69,21 +79,23 @@ std::optional<UIAction> UIManager::HandleMousePressed(sf::Vector2f mousePosition
 {
     switch (currentScreen)
     {
+        case UIScreen::MainMenu:
+            return mainMenu->HandleMousePressed(mousePosition);
         case UIScreen::Intro:
 			// return introUI->HandleMousePressed(mousePosition);
             break;
-        case UIScreen::MainMenu:
-            return mainMenu->HandleMousePressed(mousePosition);
+		case UIScreen::Lobby:
+			return lobbyUI->HandleMousePressed(mousePosition);
         case UIScreen::InGame:
             return inGameHUD->HandleMousePressed(mousePosition);
         case UIScreen::Shop:
             // return shopUI->HandleMousePressed(mousePosition);
             break;
         case UIScreen::Reward:
-            // return rewardUI->HandleMousePressed(mousePosition);
+            return rewardUI->HandleMousePressed(mousePosition);
             break;
         case UIScreen::GameOver:
-            // return gameOverUI->HandleMousePressed(mousePosition);
+            return gameOverUI->HandleMousePressed(mousePosition);
             break;
         default:
             throw std::runtime_error("Unknown UI screen");
@@ -97,11 +109,14 @@ void UIManager::Render(sf::RenderTarget& target) const
 {
     switch (currentScreen)
     {
+        case UIScreen::MainMenu:
+            mainMenu->Render(target);
+            break;
         case UIScreen::Intro:
             introUI->Render(target);
 			break;
-        case UIScreen::MainMenu:
-            mainMenu->Render(target);
+        case UIScreen::Lobby:
+            lobbyUI->Render(target);
             break;
         case UIScreen::InGame:
             inGameHUD->Render(target);
@@ -110,10 +125,10 @@ void UIManager::Render(sf::RenderTarget& target) const
             // shopUI->Render(target);
             break;
         case UIScreen::Reward:
-            // rewardUI->Render(target);
+            rewardUI->Render(target);
             break;
         case UIScreen::GameOver:
-            // gameOverUI->Render(target);
+            gameOverUI->Render(target);
             break;
         default:
             throw std::runtime_error("Unknown UI screen");

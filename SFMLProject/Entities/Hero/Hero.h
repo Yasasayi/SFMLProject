@@ -17,6 +17,10 @@ private:
 	sf::Vector2i nextRoom;
 	bool hasNextRoom;
 
+	int expReward;
+	int goldReward;
+	int soulReward;
+
 	void UpdateMovement(float deltaTime) override;
 	void UpdateAnimation(float deltaTime) override;
 public:
@@ -41,5 +45,9 @@ public:
 
 	std::uint32_t GetId() const;
 	void SetId(std::uint32_t id);
+
+	int GetExpReward() const;
+	int GetGoldReward() const;
+	int GetSoulReward() const;
 };
 

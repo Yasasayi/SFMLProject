@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 enum class UIAction
 {
     None,
@@ -10,7 +12,18 @@ enum class UIAction
     LoadGame,
     ExitGame,
 
-    // dungeon
+    // lobby
+	OpenShop,
+	SaveGame,
+    StartStage,
+
+    // reward
+	ClaimReward,
+
+    // game over
+	ReturnToLobby,
+
+    // dungeon(in game)
     SelectMonster,
     SelectTrap,
     Speed1,
@@ -24,6 +37,7 @@ enum class UIScreen
     Intro,
     MainMenu,
     LoadSave,
+    Lobby,
     InGame,
     Shop,
     Reward,

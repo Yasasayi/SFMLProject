@@ -34,8 +34,8 @@ void DarkLordDataLoader::LoadFromFile(const std::string& filePath)
 	{
 		for (const auto& [darkLordId, darkLordDataJson] : jsonData.items())
 		{
-			UnitData unitData = darkLordDataJson.get<UnitData>();
-			const auto& [iterator, inserted] = darkLordDataMap.emplace(darkLordId, std::move(unitData));
+			DarkLordData darkLordData = darkLordDataJson.get<DarkLordData>();
+			const auto& [iterator, inserted] = darkLordDataMap.emplace(darkLordId, std::move(darkLordData));
 			if (!inserted)
 			{
 				throw std::runtime_error("Duplicate dark lord ID found in dark lord data file: " + darkLordId);

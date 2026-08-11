@@ -8,6 +8,7 @@ class TextureManager;
 enum class BackgroundType
 {
     MainMenu,
+    Lobby,
     Dungeon,
     Shop,
     Reward

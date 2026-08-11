@@ -11,5 +11,6 @@ private:
 public:
 	void LoadFromFile(const std::string& filePath);
 	const HeroData& GetHeroData(const std::string& heroId) const;
+	const std::unordered_map<std::string, HeroData>& GetAllHeroData() const;
 	bool Contains(const std::string& heroId) const;
 };

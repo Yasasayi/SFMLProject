@@ -34,9 +34,9 @@ void HeroDataLoader::LoadFromFile(const std::string& filePath)
 	{
 		for (const auto& [heroId, heroDataJson] : jsonData.items())
 		{
-			UnitData unitData = heroDataJson.get<UnitData>();
+			HeroData heroData = heroDataJson.get<HeroData>();
 
-			const auto& [iterator, inserted] = heroDataMap.emplace(heroId, std::move(unitData));
+			const auto& [iterator, inserted] = heroDataMap.emplace(heroId, std::move(heroData));
 
 			if (!inserted)
 			{
@@ -60,6 +60,11 @@ const HeroData& HeroDataLoader::GetHeroData(const std::string& heroId) const
 	}
 
 	return it->second;
+}
+
+const std::unordered_map<std::string, HeroData>& HeroDataLoader::GetAllHeroData() const
+{
+	return heroDataMap;
 }
 
 bool HeroDataLoader::Contains(const std::string& heroId) const

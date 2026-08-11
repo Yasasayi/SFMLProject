@@ -121,7 +121,9 @@ void Game::ProcessEvents()
 			{
 				if (keyPressed->scancode == sf::Keyboard::Scancode::Escape)
 				{
-					StartNewGame(); // start new game after intro
+					InitializeNewGame();
+					uiManager.SetScreen(UIScreen::Lobby);
+					InitializeLobbyBackground();
 				}
 
 				continue;
@@ -150,7 +152,7 @@ void Game::ProcessEvents()
 						// main menu
 						case UIAction::NewGame:
 							// start intro
-							// uiManager.ResetIntro();
+							uiManager.ResetIntro();
 							uiManager.SetScreen(UIScreen::Intro);
 							break;
 						case UIAction::ContinueGame:
@@ -164,6 +166,27 @@ void Game::ProcessEvents()
 						case UIAction::ExitGame:
 							// exit game
 							window.close();
+							break;
+						// lobby
+						case UIAction::OpenShop:
+							uiManager.SetScreen(UIScreen::Shop);
+							break;
+						case UIAction::StartStage:
+							StartStage();
+							break;
+						case UIAction::SaveGame:
+							// SaveGame();
+							break;
+						// reward
+						case UIAction::ClaimReward:
+							stageManager.StartNextStage();
+							uiManager.SetScreen(UIScreen::Lobby);
+							InitializeLobbyBackground();
+							break;
+						// game over
+						case UIAction::ReturnToLobby:
+							uiManager.SetScreen(UIScreen::Lobby);
+							InitializeLobbyBackground();
 							break;
 						// in game
 						case UIAction::SelectMonster:
@@ -194,28 +217,31 @@ void Game::ProcessEvents()
 				}
 			}
 
-			if (!stageManager.IsNight())
+			if (uiManager.GetCurrentScreen() == UIScreen::InGame)
 			{
-				continue;
-			}
-
-			const sf::Vector2f worldPosition = window.mapPixelToCoords(mouse->position, cameraController.GetView());
-			const auto roomPosition = dungeon.WorldToGrid(worldPosition);
-
-			if (!roomPosition.has_value())
-			{
-				continue;
-			}
-
-			if (mouse->button == sf::Mouse::Button::Left)
-			{
-				if (selectedPlacement.category == PlacementCategory::Monster)
+				if (!stageManager.IsNight())
 				{
-					PlaceMonster(selectedPlacement.id, roomPosition.value());
+					continue;
 				}
-				else if (selectedPlacement.category == PlacementCategory::Trap)
+
+				const sf::Vector2f worldPosition = window.mapPixelToCoords(mouse->position, cameraController.GetView());
+				const auto roomPosition = dungeon.WorldToGrid(worldPosition);
+
+				if (!roomPosition.has_value())
 				{
-					PlaceTrap(selectedPlacement.id, roomPosition.value());
+					continue;
+				}
+
+				if (mouse->button == sf::Mouse::Button::Left)
+				{
+					if (selectedPlacement.category == PlacementCategory::Monster)
+					{
+						PlaceMonster(selectedPlacement.id, roomPosition.value());
+					}
+					else if (selectedPlacement.category == PlacementCategory::Trap)
+					{
+						PlaceTrap(selectedPlacement.id, roomPosition.value());
+					}
 				}
 			}
 		}
@@ -249,11 +275,13 @@ void Game::Update(float deltaTime)
 	const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), window.getDefaultView());
 	const bool introFastForward = sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Space);
 
-	uiManager.Update(deltaTime, mousePosition, stageManager, currencyManager, gameSpeed, false, introFastForward);
+	uiManager.Update(deltaTime, mousePosition, stageManager, currencyManager, rewardManager, gameSpeed, false, introFastForward);
 
 	if (uiManager.GetCurrentScreen() == UIScreen::Intro && uiManager.IsIntroFinished())
 	{
-		StartNewGame(); // start new game after intro
+		InitializeNewGame();
+		uiManager.SetScreen(UIScreen::Lobby);
+		InitializeLobbyBackground();
 	}
 }
 
@@ -437,7 +465,6 @@ bool Game::PlaceTrap(const std::string& trapId, sf::Vector2i roomPosition)
 	}
 
 	const sf::Texture& texture = textureManager.GetTexture(data.texturePath);
-
 	const sf::Vector2f position = dungeon.GetRoomCenter(roomPosition);
 
 	auto trap =
@@ -641,21 +668,27 @@ void Game::ProcessDeadHeroes()
 {
 	for (const Hero& hero : heroes)
 	{
-		if (hero.IsAlive() || rewardedHeroIds.contains(hero.GetId()))
+		std::uint32_t id = hero.GetId();
+
+		if (hero.IsAlive() || rewardedHeroIds.contains(id))
 		{
 			continue;
 		}
 
-		rewardedHeroIds.insert(hero.GetId());
+		rewardedHeroIds.insert(id);
+		explorationManager.CancelReservation(id);
 
-		explorationManager.CancelReservation(hero.GetId());
-
-		const int soulReward = waveManager.GetSoulReward(); // Example reward value
+		const int expReward = hero.GetExpReward();
+		const int goldReward = hero.GetGoldReward();
+		const int soulReward = hero.GetSoulReward();
+		const int stage = stageManager.GetCurrentStage();
 
 		currencyManager.AddSoul(soulReward);
+		rewardManager.AddHeroReward(expReward, goldReward, stage);
 
 		// debug
-		std::cout << "Hero " << hero.GetId() << " defeated! +" << soulReward << " Soul\n";
+		std::cout << "Hero " << id << " defeated! +" << soulReward << " Soul\n";
+		std::cout << expReward + stage << " Exp, " << goldReward + stage << " Gold added to stage rewards\n";
 	}
 }
 
@@ -676,9 +709,28 @@ void Game::UpdateDay(float deltaTime)
 
 	ProcessDeadHeroes(); // Process dead heroes and reward currency
 
+	// Game Over
+	if (darkLord.has_value() && !darkLord->IsAlive())
+	{
+		stageManager.GameOver();
+		uiManager.SetScreen(UIScreen::GameOver);
+		std::cout << "Game Over! Dark Lord defeated.\n"; // Debug message
+
+		return;
+	}
+
 	if (waveManager.IsFinished() && AreAllHeroesDead())
 	{
 		RemoveDeadMonsters();
+
+		if (stageManager.IsStageCleared())
+		{
+			// uiManager.SetScreen(UIScreen::Reward);
+			ClearStage();
+			std::cout << "Stage " << stageManager.GetCurrentStage() << " cleared!\n";
+
+			return;
+		}
 
 		stageManager.StartNight();
 		std::cout << "Day " << stageManager.GetCurrentDay() << " finished\n";
@@ -798,8 +850,8 @@ void Game::SeperateHeroes()
 void Game::InitializeDungeonBackground()
 {
 	const float dungeonSize = static_cast<float>(dungeon.GetSize()) * Config::TileSize;
-	const float backgroundWidth = dungeonSize * 4.5f;
-	const float backgroundHeight = dungeonSize * 4.5f;
+	const float backgroundWidth = dungeonSize * 3.f;
+	const float backgroundHeight = dungeonSize * 3.f;
 
 	const sf::Vector2f backgroundPosition =
 	{
@@ -841,23 +893,53 @@ void Game::InitializeMainMenuBackground()
 	);
 }
 
-void Game::StartNewGame()
+void Game::InitializeLobbyBackground()
+{
+	InitializeMainMenuBackground();
+	/*backgroundManager.SetBackground(
+		BackgroundType::Lobby,
+		{ 0.f, 0.f },
+		{
+			static_cast<float>(Config::WindowWidth),
+			static_cast<float>(Config::WindowHeight)
+		}
+	);*/
+}
+
+void Game::InitializeNewGame()
+{
+	heroes.clear();
+	monsters.clear();
+	traps.clear();
+	darkLord.reset();
+
+	selectedPlacement = {};
+	rewardedHeroIds.clear();
+	nextHeroId = 1;
+	gameSpeed = 1.0f;
+
+	currencyManager.Initialize(100);
+	stageManager.Reset();
+	rewardManager.Reset();
+}
+
+void Game::StartStage()
 {
 	heroes.clear();
 	monsters.clear();
 	traps.clear();
 
-	darkLord.reset();
+	if (darkLord.has_value())
+	{
+		darkLord->Reset();
+	}
 
-	selectedPlacement = {};
-	rewardedHeroIds.clear();
-
-	nextHeroId = 1;
-	gameSpeed = 1.0f;
-
-	currencyManager.Initialize(100);
-	explorationManager.Reset(dungeon.GetStartRoom(), dungeon);
-	stageManager.Reset();
+	stageManager.RestartStage();
+	explorationManager.Reset(
+		dungeon.GetStartRoom(),
+		dungeon
+	);
+	rewardManager.ResetStageRewards();
 
 	SpawnDarkLord();
 
@@ -869,6 +951,17 @@ void Game::StartNewGame()
 	InitializeDungeonBackground();
 
 	uiManager.SetScreen(UIScreen::InGame);
+}
+
+void Game::ClearStage()
+{
+	const int stage = stageManager.GetCurrentStage();
+	const int expReward = 100 * stage;
+	const int goldReward = 200 * stage;
+
+	rewardManager.AddStageReward(expReward, goldReward, stage);
+
+	uiManager.SetScreen(UIScreen::Reward);
 }
 
 // debug functions

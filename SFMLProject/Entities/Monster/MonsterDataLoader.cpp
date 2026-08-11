@@ -34,9 +34,9 @@ void MonsterDataLoader::LoadFromFile(const std::string& filePath)
 	{
 		for (const auto& [monsterId, monsterDataJson] : jsonData.items())
 		{
-			UnitData unitData = monsterDataJson.get<UnitData>();
+			MonsterData monsterData = monsterDataJson.get<MonsterData>();
 
-			const auto& [iterator, inserted] = monsterDataMap.emplace(monsterId, std::move(unitData));
+			const auto& [iterator, inserted] = monsterDataMap.emplace(monsterId, std::move(monsterData));
 			if (!inserted)
 			{
 				throw std::runtime_error("Duplicate monster ID found in monster data file: " + monsterId);

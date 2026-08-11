@@ -8,13 +8,17 @@
 #include "Entities/Monster/MonsterDataLoader.h"
 #include "Entities/Trap/TrapDataLoader.h"
 
-// main menu
-class IntroUI;
+// ui screens
 class MainMenuUI;
+class IntroUI;
+class LobbyUI;
+class RewardUI;
+class GameOverUI;
 
 // in game
 class StageManager;
 class CurrencyManager;
+class RewardManager;
 class InGameHUD;
 
 class UIManager
@@ -25,6 +29,9 @@ private:
 
 	std::unique_ptr<MainMenuUI> mainMenu;
 	std::unique_ptr<IntroUI> introUI;
+	std::unique_ptr<LobbyUI> lobbyUI;
+	std::unique_ptr<RewardUI> rewardUI;
+	std::unique_ptr<GameOverUI> gameOverUI;
     std::unique_ptr<InGameHUD> inGameHUD;
 public:
     UIManager();
@@ -41,6 +48,7 @@ public:
         sf::Vector2f mousePosition,
         const StageManager& stageManager,
         const CurrencyManager& currencyManager,
+		const RewardManager& rewardManager,
         float gameSpeed,
 		bool hasSaveData,
 		bool introFastForward

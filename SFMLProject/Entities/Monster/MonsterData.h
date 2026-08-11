@@ -9,4 +9,8 @@ struct MonsterData
 	int soulCost = 0;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(MonsterData, unitData, soulCost)
+inline void from_json(const nlohmann::json& j, MonsterData& data)
+{
+	data.unitData = j.get<UnitData>();
+	j.at("soulCost").get_to(data.soulCost);
+}

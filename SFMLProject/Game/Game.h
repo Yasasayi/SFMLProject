@@ -24,6 +24,7 @@
 #include "Game/Wave/WaveManager.h"
 #include "Game/Currency/CurrencyManager.h"
 #include "Game/Stage/StageManager.h"
+#include "Game/Reward/RewardManager.h"
 #include "Game/UI/UIManager.h"
 #include "Game/UI/BackgroundManager.h"
 
@@ -47,6 +48,7 @@ private:
 	StageManager stageManager;
 	UIManager uiManager;
 	BackgroundManager backgroundManager;
+	RewardManager rewardManager;
 
 	// game objects
 	Dungeon dungeon;
@@ -96,9 +98,15 @@ private:
 	// background texture
 	void InitializeDungeonBackground();
 	void InitializeMainMenuBackground();
+	void InitializeLobbyBackground();
 
-	// main menu
-	void StartNewGame();
+	// main menu, lobby and others
+	// void StartNewGame();
+	void InitializeNewGame();
+	void StartStage();
+
+	// stage clear
+	void ClearStage();
 
 	// other methods
 	void SeperateHeroes();

@@ -7,7 +7,9 @@ Hero::Hero(const HeroData& data,
 	const sf::Texture& attackTexture,
 	const sf::Texture& effectTexture,
 	sf::Vector2f startPosition) 
-	: Unit(data.unitData, idleTexture, moveTexture, attackTexture, effectTexture, startPosition), id(0), navigationIndex(0), nextRoom({ 0, 0 }), hasNextRoom(false)
+	: Unit(data.unitData, idleTexture, moveTexture, attackTexture, effectTexture, startPosition), id(0), 
+	navigationIndex(0), nextRoom({ 0, 0 }), hasNextRoom(false),
+	expReward(data.expReward), goldReward(data.goldReward), soulReward(data.soulReward)
 {
 	unitType = UnitType::Hero; // init unitType
 
@@ -213,4 +215,19 @@ std::uint32_t Hero::GetId() const
 void Hero::SetId(std::uint32_t id)
 {
 	this->id = id;
+}
+
+int Hero::GetExpReward() const
+{
+	return expReward;
+}
+
+int Hero::GetGoldReward() const
+{
+	return goldReward;
+}
+
+int Hero::GetSoulReward() const
+{
+	return soulReward;
 }

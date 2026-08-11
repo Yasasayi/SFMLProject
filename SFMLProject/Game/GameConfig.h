@@ -47,8 +47,8 @@ namespace Config
 		namespace DarkLord
 		{
 			// edit later
-			inline constexpr unsigned int FrameWidth = 128;
-			inline constexpr unsigned int FrameHeight = 128;
+			inline constexpr unsigned int FrameWidth = 256;
+			inline constexpr unsigned int FrameHeight = 256;
 
 			inline constexpr unsigned int IdleFrameCount = 6;
 			inline constexpr unsigned int MoveFrameCount = 8;

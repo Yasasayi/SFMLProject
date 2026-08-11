@@ -17,4 +17,5 @@ public:
 		sf::Vector2f startPosition);
 
 	void SetState(State newState) override;
+	void Reset();
 };

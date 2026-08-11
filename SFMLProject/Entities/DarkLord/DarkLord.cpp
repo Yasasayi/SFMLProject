@@ -95,3 +95,12 @@ void DarkLord::SetState(State newState)
 			{ 0, 0 },
 			{ Config::Unit::DarkLord::FrameWidth, Config::Unit::DarkLord::FrameHeight }));
 }
+
+void DarkLord::Reset()
+{
+	hp = maxHP;
+	attackTarget = nullptr;
+	attackElapsedTime = 0.f;
+	attackDamageApplied = false;
+	SetState(State::Idle);
+}

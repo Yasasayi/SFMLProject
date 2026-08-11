@@ -17,15 +17,15 @@ void BackgroundManager::SetBackground(BackgroundType type, sf::Vector2f position
     case BackgroundType::MainMenu:
         texturePath = "assets/bg/main_menu.png";
         break;
-
+	case BackgroundType::Lobby:
+        texturePath = "assets/bg/lobby.png";
+		break;
     case BackgroundType::Dungeon:
         texturePath = "assets/bg/dungeon.png";
         break;
-
     case BackgroundType::Shop:
         texturePath = "assets/bg/shop.png";
         break;
-
     case BackgroundType::Reward:
         texturePath = "assets/bg/reward.png";
         break;

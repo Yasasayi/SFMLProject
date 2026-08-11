@@ -30,6 +30,11 @@ bool StageManager::IsGameOver() const
 	return phase == GamePhase::GameOver;
 }
 
+bool StageManager::IsStageCleared() const
+{
+	return currentDay >= DaysPerStage;
+}
+
 void StageManager::StartDay()
 {
 	++currentDay;
@@ -44,6 +49,12 @@ void StageManager::StartNight()
 void StageManager::StartNextStage()
 {
 	++currentStage;
+	currentDay = 0;
+	StartNight();
+}
+
+void StageManager::RestartStage()
+{
 	currentDay = 0;
 	StartNight();
 }

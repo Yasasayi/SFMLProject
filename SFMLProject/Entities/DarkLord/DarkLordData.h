@@ -7,4 +7,7 @@ struct DarkLordData
 	UnitData unitData;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(DarkLordData, unitData)
+inline void from_json(const nlohmann::json& j, DarkLordData& data)
+{
+	data.unitData = j.get<UnitData>();
+}
