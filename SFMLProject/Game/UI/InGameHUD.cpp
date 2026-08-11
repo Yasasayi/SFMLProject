@@ -363,3 +363,16 @@ void InGameHUD::ClosePlacementList()
 {
     placementButtons.clear();
 }
+
+void InGameHUD::SetPlacementIds(const std::vector<std::string>& monsterIds, const std::vector<std::string>& trapIds)
+{
+    this->monsterIds = monsterIds;
+    this->trapIds = trapIds;
+
+	category = PlacementCategory::None;
+
+	selection.reset();
+	selectedId.clear();
+
+	ClosePlacementList();
+}

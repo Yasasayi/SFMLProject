@@ -18,7 +18,11 @@ private:
 
 	std::vector<std::vector<Room>> rooms; // = rooms
 
+	sf::Texture heroSpawnRoomTexture;
+	sf::Texture bossRoomTexture;
+
 	void OpenPassage(sf::Vector2i first, sf::Vector2i second); // open passage between two rooms
+	void RenderSpecialRoom(sf::RenderTarget& target, const sf::Texture& heroSpawnRoomTexture, const sf::Texture& bossRoomTexture) const;
 public:
 	explicit Dungeon(int size);
 
@@ -43,7 +47,10 @@ public:
 	int GetRoomCount() const;
 	int GetSize() const;
 
-	void Render(sf::RenderTarget& target, int hoverX, int hoverY) const;
+	sf::Vector2f GetBossPosition() const;
+	sf::Vector2f GetHeroSpawnPosition() const;
+
+	void Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf::Texture& heroSpawnRoomTexture, const sf::Texture& bossRoomTexture) const;
 
 	bool ValidateConnections() const; // check if the dungeon is fully connected
 };

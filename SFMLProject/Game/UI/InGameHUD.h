@@ -36,8 +36,8 @@ private:
 	std::optional<PlacementSelection> selection;
 	std::string selectedId;
 
-	const std::vector<std::string> monsterIds;
-	const std::vector<std::string> trapIds;
+	std::vector<std::string> monsterIds;
+	std::vector<std::string> trapIds;
 
     float currentGameSpeed = 1.f;
 
@@ -62,4 +62,5 @@ public:
 
     PlacementCategory GetCategory() const;
 	std::optional<PlacementSelection> ConsumeSelection();
+	void SetPlacementIds(const std::vector<std::string>& monsterIds, const std::vector<std::string>& trapIds);
 };

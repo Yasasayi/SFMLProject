@@ -64,37 +64,46 @@ void RewardManager::AddExp(int amount)
     }
 }
 
-void RewardManager::AddHeroReward(int exp, int gold, int stage)
+void RewardManager::AddHeroReward(int exp, int gold)
 {
-	int heroRewardExp = exp + stage;
-	int heroRewardGold = gold + stage;
-
     if (exp > 0)
     {
-        stageExp += heroRewardExp;
+        stageExp += exp;
     }
     if (gold > 0)
     {
-        stageGold += heroRewardGold;
+        stageGold += gold;
     }
 
-	AddExp(heroRewardExp);
-	AddExp(heroRewardGold);
+	AddExp(exp);
+	AddGold(gold);
 }
 
-void RewardManager::AddStageReward(int exp, int gold, int stage)
+void RewardManager::AddStageReward(int exp, int gold)
 {
     if (exp > 0)
     {
-        bonusExp += (exp * stage);
+        bonusExp += exp;
     }
     if (gold > 0)
     {
-        bonusGold += (gold * stage);
+        bonusGold += gold;
     }
 
-	AddExp(bonusExp);
-	AddExp(bonusGold);
+	AddExp(exp);
+	AddGold(gold);
+}
+
+bool RewardManager::SpendGold(int amount)
+{
+    if (amount <= 0 || amount > gold)
+    {
+        return false;
+    }
+
+    gold -= amount;
+
+    return true;
 }
 
 void RewardManager::ResetStageRewards()

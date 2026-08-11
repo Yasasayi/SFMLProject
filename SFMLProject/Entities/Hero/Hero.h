@@ -21,6 +21,8 @@ private:
 	int goldReward;
 	int soulReward;
 
+	bool enteringDungeon = false;
+
 	void UpdateMovement(float deltaTime) override;
 	void UpdateAnimation(float deltaTime) override;
 public:
@@ -49,5 +51,10 @@ public:
 	int GetExpReward() const;
 	int GetGoldReward() const;
 	int GetSoulReward() const;
+
+	void StartEnteringDungeon(sf::Vector2f entrancePosition);
+	bool IsEnteringDungeon() const;
+
+	void UpdateEnteringDungeon();
 };
 

@@ -13,14 +13,25 @@ enum class UIAction
     ExitGame,
 
     // lobby
-	OpenShop,
-	SaveGame,
+    OpenShop,
+    SaveGame,
     StartStage,
+
+    // shop
+    BuyMonsterUnlock,
+	BuyTrapUnlock,
+	UpgradeMonsters,
+
+    // loadout
+	ToggleLoadoutMonster,
+	ToggleLoadoutTrap,
+	ConfirmLoadout,
+	CancelLoadout,
 
     // reward
 	ClaimReward,
 
-    // game over
+	// return to lobby
 	ReturnToLobby,
 
     // dungeon(in game)
@@ -40,6 +51,7 @@ enum class UIScreen
     Lobby,
     InGame,
     Shop,
+	Loadout,
     Reward,
     GameOver
 };
@@ -54,5 +66,12 @@ enum class PlacementCategory
 struct PlacementSelection
 {
     PlacementCategory category = PlacementCategory::None;
+    std::string id; // The ID of the selected monster or trap
+};
+
+struct LoadoutSelection
+{
+    PlacementCategory category = PlacementCategory::None;
+
     std::string id; // The ID of the selected monster or trap
 };

@@ -61,7 +61,11 @@ void Game::Render()
 	{
 		window.setView(cameraController.GetView());
 		backgroundManager.Render(window);
-		dungeon.Render(window, -1, -1); // For now, no hover effect
+
+		const sf::Texture& heroSpawnRoomTexture = textureManager.GetTexture("assets/tile/rooms/hero_room.png");
+		const sf::Texture& bossRoomTexture = textureManager.GetTexture("assets/tile/rooms/boss_room.png");
+
+		dungeon.Render(window, -1, -1, heroSpawnRoomTexture, bossRoomTexture); // For now, no hover effect
 
 		for (const auto& trap : traps)
 		{
@@ -172,10 +176,32 @@ void Game::ProcessEvents()
 							uiManager.SetScreen(UIScreen::Shop);
 							break;
 						case UIAction::StartStage:
-							StartStage();
+							// StartStage();
+						{
+							const auto unlockedMonsterIds = GetUnlockedMonsterIds();
+							const auto unlockedTrapIds = GetUnlockedTrapIds();
+							uiManager.OpenLoadout(unlockedMonsterIds, unlockedTrapIds, selectedMonsterIds, selectedTrapIds);
 							break;
+						}
 						case UIAction::SaveGame:
 							// SaveGame();
+							break;
+						// loadout
+						case UIAction::ToggleLoadoutMonster:
+							break;
+						case UIAction::ToggleLoadoutTrap:
+							break;
+						case UIAction::ConfirmLoadout:
+						{
+							selectedMonsterIds = uiManager.GetSelectedLoadoutMonsters();
+							selectedTrapIds = uiManager.GetSelectedLoadoutTraps();
+							uiManager.SetInGameLoadout(selectedMonsterIds, selectedTrapIds);
+							StartStage();
+							break;
+						}
+						case UIAction::CancelLoadout:
+							uiManager.SetScreen(UIScreen::Lobby);
+							InitializeLobbyBackground();
 							break;
 						// reward
 						case UIAction::ClaimReward:
@@ -297,7 +323,7 @@ void Game::SpawnHero(const std::string& heroTypeId)
 	const sf::Texture& moveTexture = textureManager.GetTexture(data.unitData.moveTexturePath);
 	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
 	const sf::Texture& effectTexture = textureManager.GetTexture(data.unitData.effectTexturePath);
-	const sf::Vector2f spawnPosition = dungeon.GetRoomCenter(dungeon.GetStartRoom());
+	const sf::Vector2f spawnPosition = dungeon.GetHeroSpawnPosition();
 
 	heroes.emplace_back(data, idleTexture, moveTexture, attackTexture, effectTexture, spawnPosition);
 
@@ -305,21 +331,7 @@ void Game::SpawnHero(const std::string& heroTypeId)
 
 	newHero.SetId(nextHeroId++);
 	newHero.SetCurrentRoom(dungeon.GetStartRoom());
-}
-
-void Game::SpawnHero(const std::string& heroId, sf::Vector2f position)
-{
-	if (!heroDataLoader.Contains(heroId))
-	{
-		throw std::runtime_error("Hero ID not found: " + heroId);
-	}
-
-	const HeroData& data = heroDataLoader.GetHeroData(heroId);
-	const sf::Texture& idleTexture = textureManager.GetTexture(data.unitData.idleTexturePath);
-	const sf::Texture& moveTexture = textureManager.GetTexture(data.unitData.moveTexturePath);
-	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
-	const sf::Texture& effectTexture = textureManager.GetTexture(data.unitData.effectTexturePath);
-	heroes.emplace_back(data, idleTexture, moveTexture, attackTexture, effectTexture, position);
+	newHero.StartEnteringDungeon(dungeon.GetRoomCenter(dungeon.GetStartRoom()));
 }
 
 void Game::SpawnDarkLord()
@@ -340,8 +352,7 @@ void Game::SpawnDarkLord()
 	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
 	const sf::Texture& effectTexture = textureManager.GetTexture(data.unitData.effectTexturePath);
 	const sf::Vector2i bossRoom = dungeon.GetRoomPosition(dungeon.GetBossRoom());
-	sf::Vector2f bossPosition = dungeon.GetRoomCenter(bossRoom);
-	bossPosition.x -= Config::TileSize;
+	sf::Vector2f bossPosition = dungeon.GetBossPosition();
 
 	darkLord.emplace(data, idleTexture, moveTexture, attackTexture, effectTexture, bossPosition);
 
@@ -372,7 +383,22 @@ bool Game::PlaceMonster(const std::string& monsterId, sf::Vector2i roomPosition)
 		return false;
 	}
 
-	const MonsterData& data = monsterDataLoader.GetMonsterData(monsterId);
+	if (!upgradeManager.IsMonsterUnlocked(monsterId))
+	{
+		return false;
+	}
+
+	if (std::find(selectedMonsterIds.begin(), selectedMonsterIds.end(), monsterId) == selectedMonsterIds.end())
+	{
+		return false;
+	}
+
+	MonsterData data = monsterDataLoader.GetMonsterData(monsterId);
+	const int upgradeLevel = upgradeManager.GetMonsterUpgradeLevel();
+	
+	data.unitData.hp += data.unitData.hp * upgradeLevel * 10 / 100;
+	data.unitData.atk += data.unitData.atk * upgradeLevel * 5 / 100;
+	data.unitData.def += upgradeLevel;
 
 	const int soulCost = data.soulCost;
 
@@ -403,6 +429,7 @@ bool Game::PlaceMonster(const std::string& monsterId, sf::Vector2i roomPosition)
 
 	if (!room.PlaceMonster(*monsterPtr))
 	{
+		currencyManager.AddSoul(soulCost);
 		return false;
 	}
 
@@ -453,6 +480,16 @@ bool Game::PlaceTrap(const std::string& trapId, sf::Vector2i roomPosition)
 	}
 
 	if (!trapDataLoader.Contains(trapId))
+	{
+		return false;
+	}
+
+	if (!upgradeManager.IsTrapUnlocked(trapId))
+	{
+		return false;
+	}
+
+	if (std::find(selectedTrapIds.begin(), selectedTrapIds.end(), trapId) == selectedTrapIds.end())
 	{
 		return false;
 	}
@@ -552,6 +589,14 @@ void Game::UpdateHero(Hero& hero, float deltaTime)
 	if (!hero.IsAlive())
 	{
 		// explorationManager.CancelReservation(hero.GetId());
+
+		return;
+	}
+
+	if (hero.IsEnteringDungeon())
+	{
+		hero.Update(deltaTime);
+		hero.UpdateEnteringDungeon();
 
 		return;
 	}
@@ -684,11 +729,11 @@ void Game::ProcessDeadHeroes()
 		const int stage = stageManager.GetCurrentStage();
 
 		currencyManager.AddSoul(soulReward);
-		rewardManager.AddHeroReward(expReward, goldReward, stage);
+		rewardManager.AddHeroReward(expReward, goldReward);
 
 		// debug
 		std::cout << "Hero " << id << " defeated! +" << soulReward << " Soul\n";
-		std::cout << expReward + stage << " Exp, " << goldReward + stage << " Gold added to stage rewards\n";
+		std::cout << expReward << " Exp, " << goldReward << " Gold added to stage rewards\n";
 	}
 }
 
@@ -772,7 +817,7 @@ void Game::StartNextDay()
 
 	stageManager.StartDay();
 
-	waveManager.StartWave(stageManager.GetWaveLevel());
+	waveManager.StartWave(stageManager.GetWaveLevel(), heroDataLoader);
 
 	std::cout
 		<< "Day "
@@ -918,13 +963,19 @@ void Game::InitializeNewGame()
 	nextHeroId = 1;
 	gameSpeed = 1.0f;
 
-	currencyManager.Initialize(100);
+	currencyManager.Initialize(60, 100);
 	stageManager.Reset();
 	rewardManager.Reset();
+	upgradeManager.Reset();
+
+	selectedMonsterIds = { "slime", "goblin", "imp" };
+	selectedTrapIds = { "spike_trap" };
 }
 
 void Game::StartStage()
 {
+	uiManager.SetInGameLoadout(selectedMonsterIds, selectedTrapIds);
+
 	heroes.clear();
 	monsters.clear();
 	traps.clear();
@@ -940,6 +991,12 @@ void Game::StartStage()
 		dungeon
 	);
 	rewardManager.ResetStageRewards();
+
+	const int level = rewardManager.GetLevel();
+	const int initialSoul = 60 + (level - 1) * 10;
+	const int initialMana = 100 + (level - 1) * 10;
+
+	currencyManager.Initialize(initialSoul, initialMana);
 
 	SpawnDarkLord();
 
@@ -959,9 +1016,51 @@ void Game::ClearStage()
 	const int expReward = 100 * stage;
 	const int goldReward = 200 * stage;
 
-	rewardManager.AddStageReward(expReward, goldReward, stage);
+	rewardManager.AddStageReward(expReward, goldReward);
 
 	uiManager.SetScreen(UIScreen::Reward);
+}
+
+std::vector<std::string> Game::GetUnlockedMonsterIds() const
+{
+	std::vector<std::string> result;
+
+	const auto allIds = monsterDataLoader.GetAllMonsterIds();
+
+	for (const std::string& id : allIds)
+	{
+		if (!upgradeManager.IsMonsterUnlocked(id))
+		{
+			continue;
+		}
+
+		result.push_back(id);
+	}
+
+	std::sort(result.begin(), result.end());
+
+	return result;
+}
+
+std::vector<std::string> Game::GetUnlockedTrapIds() const
+{
+	std::vector<std::string> result;
+
+	const auto allIds = trapDataLoader.GetAllTrapIds();
+
+	for (const std::string& id : allIds)
+	{
+		if (!upgradeManager.IsTrapUnlocked(id))
+		{
+			continue;
+		}
+
+		result.push_back(id);
+	}
+
+	std::sort(result.begin(), result.end());
+
+	return result;
 }
 
 // debug functions

@@ -14,6 +14,7 @@ class IntroUI;
 class LobbyUI;
 class RewardUI;
 class GameOverUI;
+class LoadoutUI;
 
 // in game
 class StageManager;
@@ -33,6 +34,7 @@ private:
 	std::unique_ptr<RewardUI> rewardUI;
 	std::unique_ptr<GameOverUI> gameOverUI;
     std::unique_ptr<InGameHUD> inGameHUD;
+	std::unique_ptr<LoadoutUI> loadoutUI;
 public:
     UIManager();
     ~UIManager();
@@ -64,4 +66,16 @@ public:
     UIScreen GetCurrentScreen() const;
     const InGameHUD& GetInGameHUD() const;
 	std::optional<PlacementSelection> ConsumeSelection();
+
+
+    void OpenLoadout(
+        const std::vector<std::string>& monsterIds,
+        const std::vector<std::string>& trapIds,
+        const std::vector<std::string>& selectedMonsterIds,
+        const std::vector<std::string>& selectedTrapIds
+    );
+
+    const std::vector<std::string>& GetSelectedLoadoutMonsters() const;
+    const std::vector<std::string>& GetSelectedLoadoutTraps() const;
+	void SetInGameLoadout(const std::vector<std::string>& monsterIds, const std::vector<std::string>& trapIds);
 };

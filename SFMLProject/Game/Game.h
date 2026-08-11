@@ -27,6 +27,7 @@
 #include "Game/Reward/RewardManager.h"
 #include "Game/UI/UIManager.h"
 #include "Game/UI/BackgroundManager.h"
+#include "Game/Upgrade/UpgradeManager.h"
 
 class Game
 {
@@ -49,6 +50,7 @@ private:
 	UIManager uiManager;
 	BackgroundManager backgroundManager;
 	RewardManager rewardManager;
+	UpgradeManager upgradeManager;
 
 	// game objects
 	Dungeon dungeon;
@@ -59,7 +61,6 @@ private:
 
 	// hero spawn control
 	void SpawnHero(const std::string& heroTypeId);
-	void SpawnHero(const std::string& heroId, sf::Vector2f position);
 	std::uint32_t nextHeroId = 1; // for unique hero ID assignment
 
 	// exploration
@@ -107,6 +108,12 @@ private:
 
 	// stage clear
 	void ClearStage();
+
+	// loadout
+	std::vector<std::string> GetUnlockedMonsterIds() const;
+	std::vector<std::string> GetUnlockedTrapIds() const;
+	std::vector<std::string> selectedMonsterIds;
+	std::vector<std::string> selectedTrapIds;
 
 	// other methods
 	void SeperateHeroes();

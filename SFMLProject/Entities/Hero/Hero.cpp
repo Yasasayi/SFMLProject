@@ -231,3 +231,41 @@ int Hero::GetSoulReward() const
 {
 	return soulReward;
 }
+
+void Hero::StartEnteringDungeon(sf::Vector2f entrancePosition)
+{
+	enteringDungeon = true;
+
+	SetMoveTarget(entrancePosition);
+}
+
+bool Hero::IsEnteringDungeon() const
+{
+	return enteringDungeon;
+}
+
+void Hero::UpdateEnteringDungeon()
+{
+	if (!enteringDungeon)
+	{
+		return;
+	}
+
+	const sf::Vector2f difference = targetPosition - position;
+
+	constexpr float threshold = 1.f;
+
+	const float distanceSquared = difference.x * difference.x + difference.y * difference.y;
+
+	if (distanceSquared > threshold * threshold)
+	{
+		return;
+	}
+
+	position = targetPosition;
+	sprite.setPosition(position);
+
+	enteringDungeon = false;
+
+	StopMoving();
+}

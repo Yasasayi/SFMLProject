@@ -6,7 +6,7 @@ private:
 	int soul = 0;
 	int mana = 0;
 public:
-	void Initialize(int initialMana);
+	void Initialize(int initialSoul, int initialMana);
 
 	int GetSoul() const;
 	int GetMana() const;

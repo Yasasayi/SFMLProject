@@ -28,8 +28,10 @@ public:
     void AddExp(int amount);
     void AddGold(int amount);
 
-	void AddHeroReward(int exp, int gold, int stage);
-	void AddStageReward(int exp, int gold, int stage); 
+	void AddHeroReward(int exp, int gold);
+	void AddStageReward(int exp, int gold);
+
+	bool SpendGold(int amount);
 
 	void ResetStageRewards();
     void Reset();

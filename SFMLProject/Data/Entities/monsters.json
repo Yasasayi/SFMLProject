@@ -7,6 +7,7 @@
     "attackSpeed": 1.0,
     "attackRange": 50.0,
     "soulCost": 20,
+    "unlockCost": 0,
     "idleTexturePath": "assets/monster/slime/slime_idle.png",
     "moveTexturePath": "assets/monster/slime/slime_idle.png",
     "attackTexturePath": "assets/monster/slime/slime_attack.png",
@@ -21,7 +22,7 @@
     "attackSpeed": 1.2,
     "attackRange": 55.0,
     "soulCost": 30,
-
+    "unlockCost": 0,
     "idleTexturePath": "assets/monster/goblin/goblin_idle.png",
     "moveTexturePath": "assets/monster/goblin/goblin_idle.png",
     "attackTexturePath": "assets/monster/goblin/goblin_attack.png",
@@ -36,7 +37,7 @@
     "attackSpeed": 1.5,
     "attackRange": 60.0,
     "soulCost": 35,
-
+    "unlockCost": 0,
     "idleTexturePath": "assets/monster/imp/imp_idle.png",
     "moveTexturePath": "assets/monster/imp/imp_idle.png",
     "attackTexturePath": "assets/monster/imp/imp_attack.png",
@@ -51,7 +52,7 @@
     "attackSpeed": 0.85,
     "attackRange": 55.0,
     "soulCost": 50,
-
+    "unlockCost": 700,
     "idleTexturePath": "assets/monster/orc/orc_idle.png",
     "moveTexturePath": "assets/monster/orc/orc_idle.png",
     "attackTexturePath": "assets/monster/orc/orc_attack.png",
@@ -66,7 +67,7 @@
     "attackSpeed": 0.6,
     "attackRange": 60.0,
     "soulCost": 80,
-
+    "unlockCost": 1200,
     "idleTexturePath": "assets/monster/golem/golem_idle.png",
     "moveTexturePath": "assets/monster/golem/golem_idle.png",
     "attackTexturePath": "assets/monster/golem/golem_attack.png",

@@ -1,5 +1,6 @@
 {
   "adventurer": {
+    "tier": 1,
     "hp": 60,
     "atk": 5,
     "def": 1,
@@ -15,7 +16,42 @@
     "effectTexturePath": "assets/hero/adventurer/adventurer_effect.png"
   },
 
+  "guard": {
+    "tier": 1,
+    "hp": 85,
+    "atk": 7,
+    "def": 4,
+    "attackSpeed": 0.9,
+    "moveSpeed": 85.0,
+    "attackRange": 50.0,
+    "expReward": 6,
+    "goldReward": 12,
+    "soulReward": 6,
+    "idleTexturePath": "assets/hero/guard/guard_idle.png",
+    "moveTexturePath": "assets/hero/guard/guard_move.png",
+    "attackTexturePath": "assets/hero/guard/guard_attack.png",
+    "effectTexturePath": "assets/hero/guard/guard_effect.png"
+  },
+
+  "archer": {
+    "tier": 1,
+    "hp": 55,
+    "atk": 10,
+    "def": 1,
+    "attackSpeed": 1.1,
+    "moveSpeed": 95.0,
+    "attackRange": 140.0,
+    "expReward": 7,
+    "goldReward": 14,
+    "soulReward": 6,
+    "idleTexturePath": "assets/hero/archer/archer_idle.png",
+    "moveTexturePath": "assets/hero/archer/archer_move.png",
+    "attackTexturePath": "assets/hero/archer/archer_attack.png",
+    "effectTexturePath": "assets/hero/archer/archer_effect.png"
+  },
+
   "knight": {
+    "tier": 2,
     "hp": 180,
     "atk": 25,
     "def": 15,
@@ -29,5 +65,192 @@
     "moveTexturePath": "assets/hero/knight/knight_move.png",
     "attackTexturePath": "assets/hero/knight/knight_attack.png",
     "effectTexturePath": "assets/hero/knight/knight_effect.png"
+  },
+
+  "priest": {
+    "tier": 2,
+    "hp": 120,
+    "atk": 20,
+    "def": 7,
+    "attackSpeed": 0.9,
+    "moveSpeed": 80.0,
+    "attackRange": 130.0,
+    "expReward": 16,
+    "goldReward": 32,
+    "soulReward": 11,
+    "idleTexturePath": "assets/hero/priest/priest_idle.png",
+    "moveTexturePath": "assets/hero/priest/priest_move.png",
+    "attackTexturePath": "assets/hero/priest/priest_attack.png",
+    "effectTexturePath": "assets/hero/priest/priest_effect.png"
+  },
+
+  "wizard": {
+    "tier": 2,
+    "hp": 100,
+    "atk": 32,
+    "def": 4,
+    "attackSpeed": 0.8,
+    "moveSpeed": 75.0,
+    "attackRange": 150.0,
+    "expReward": 18,
+    "goldReward": 35,
+    "soulReward": 12,
+    "idleTexturePath": "assets/hero/wizard/wizard_idle.png",
+    "moveTexturePath": "assets/hero/wizard/wizard_move.png",
+    "attackTexturePath": "assets/hero/wizard/wizard_attack.png",
+    "effectTexturePath": "assets/hero/wizard/wizard_effect.png"
+  },
+
+  "paladin": {
+    "tier": 3,
+    "hp": 360,
+    "atk": 42,
+    "def": 28,
+    "attackSpeed": 0.75,
+    "moveSpeed": 65.0,
+    "attackRange": 60.0,
+    "expReward": 30,
+    "goldReward": 55,
+    "soulReward": 18,
+    "idleTexturePath": "assets/hero/paladin/paladin_idle.png",
+    "moveTexturePath": "assets/hero/paladin/paladin_move.png",
+    "attackTexturePath": "assets/hero/paladin/paladin_attack.png",
+    "effectTexturePath": "assets/hero/paladin/paladin_effect.png"
+  },
+
+  "assassin": {
+    "tier": 3,
+    "hp": 220,
+    "atk": 55,
+    "def": 12,
+    "attackSpeed": 1.35,
+    "moveSpeed": 125.0,
+    "attackRange": 50.0,
+    "expReward": 32,
+    "goldReward": 60,
+    "soulReward": 20,
+    "idleTexturePath": "assets/hero/assassin/assassin_idle.png",
+    "moveTexturePath": "assets/hero/assassin/assassin_move.png",
+    "attackTexturePath": "assets/hero/assassin/assassin_attack.png",
+    "effectTexturePath": "assets/hero/assassin/assassin_effect.png"
+  },
+
+  "berserker": {
+    "tier": 3,
+    "hp": 420,
+    "atk": 62,
+    "def": 10,
+    "attackSpeed": 0.85,
+    "moveSpeed": 85.0,
+    "attackRange": 60.0,
+    "expReward": 35,
+    "goldReward": 65,
+    "soulReward": 22,
+    "idleTexturePath": "assets/hero/berserker/berserker_idle.png",
+    "moveTexturePath": "assets/hero/berserker/berserker_move.png",
+    "attackTexturePath": "assets/hero/berserker/berserker_attack.png",
+    "effectTexturePath": "assets/hero/berserker/berserker_effect.png"
+  },
+
+  "valkyrie": {
+    "tier": 4,
+    "hp": 620,
+    "atk": 75,
+    "def": 38,
+    "attackSpeed": 1.0,
+    "moveSpeed": 105.0,
+    "attackRange": 70.0,
+    "expReward": 55,
+    "goldReward": 95,
+    "soulReward": 32,
+    "idleTexturePath": "assets/hero/valkyrie/valkyrie_idle.png",
+    "moveTexturePath": "assets/hero/valkyrie/valkyrie_move.png",
+    "attackTexturePath": "assets/hero/valkyrie/valkyrie_attack.png",
+    "effectTexturePath": "assets/hero/valkyrie/valkyrie_effect.png"
+  },
+
+  "archangel": {
+    "tier": 4,
+    "hp": 540,
+    "atk": 90,
+    "def": 32,
+    "attackSpeed": 1.05,
+    "moveSpeed": 110.0,
+    "attackRange": 140.0,
+    "expReward": 60,
+    "goldReward": 105,
+    "soulReward": 35,
+    "idleTexturePath": "assets/hero/archangel/archangel_idle.png",
+    "moveTexturePath": "assets/hero/archangel/archangel_move.png",
+    "attackTexturePath": "assets/hero/archangel/archangel_attack.png",
+    "effectTexturePath": "assets/hero/archangel/archangel_effect.png"
+  },
+
+  "dragon_slayer": {
+    "tier": 4,
+    "hp": 760,
+    "atk": 105,
+    "def": 45,
+    "attackSpeed": 0.8,
+    "moveSpeed": 80.0,
+    "attackRange": 70.0,
+    "expReward": 70,
+    "goldReward": 120,
+    "soulReward": 40,
+    "idleTexturePath": "assets/hero/dragon_slayer/dragon_slayer_idle.png",
+    "moveTexturePath": "assets/hero/dragon_slayer/dragon_slayer_move.png",
+    "attackTexturePath": "assets/hero/dragon_slayer/dragon_slayer_attack.png",
+    "effectTexturePath": "assets/hero/dragon_slayer/dragon_slayer_effect.png"
+  },
+
+  "elite_knight": {
+    "tier": 5,
+    "hp": 1100,
+    "atk": 115,
+    "def": 70,
+    "attackSpeed": 0.8,
+    "moveSpeed": 75.0,
+    "attackRange": 65.0,
+    "expReward": 100,
+    "goldReward": 175,
+    "soulReward": 55,
+    "idleTexturePath": "assets/hero/elite_knight/elite_knight_idle.png",
+    "moveTexturePath": "assets/hero/elite_knight/elite_knight_move.png",
+    "attackTexturePath": "assets/hero/elite_knight/elite_knight_attack.png",
+    "effectTexturePath": "assets/hero/elite_knight/elite_knight_effect.png"
+  },
+
+  "elite_paladin": {
+    "tier": 5,
+    "hp": 1400,
+    "atk": 125,
+    "def": 85,
+    "attackSpeed": 0.75,
+    "moveSpeed": 65.0,
+    "attackRange": 65.0,
+    "expReward": 120,
+    "goldReward": 210,
+    "soulReward": 65,
+    "idleTexturePath": "assets/hero/elite_paladin/elite_paladin_idle.png",
+    "moveTexturePath": "assets/hero/elite_paladin/elite_paladin_move.png",
+    "attackTexturePath": "assets/hero/elite_paladin/elite_paladin_attack.png",
+    "effectTexturePath": "assets/hero/elite_paladin/elite_paladin_effect.png"
+  },
+
+  "elite_wizard": {
+    "tier": 5,
+    "hp": 900,
+    "atk": 155,
+    "def": 45,
+    "attackSpeed": 0.9,
+    "moveSpeed": 80.0,
+    "attackRange": 175.0,
+    "expReward": 125,
+    "goldReward": 220,
+    "soulReward": 70,
+    "idleTexturePath": "assets/hero/elite_wizard/elite_wizard_idle.png",
+    "moveTexturePath": "assets/hero/elite_wizard/elite_wizard_move.png",
+    "attackTexturePath": "assets/hero/elite_wizard/elite_wizard_attack.png",
+    "effectTexturePath": "assets/hero/elite_wizard/elite_wizard_effect.png"
   }
 }

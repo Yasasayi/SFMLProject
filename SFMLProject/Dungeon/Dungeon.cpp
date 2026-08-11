@@ -524,7 +524,7 @@ int Dungeon::GetSize() const
 	return size;
 }
 
-void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY) const
+void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf::Texture& heroSpawnRoomTexture, const sf::Texture& bossRoomTexture) const
 {
 	const float roomSize = Config::TileSize - Config::TileGap;
 	const float passageThickness = 10.f;
@@ -600,5 +600,70 @@ void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY) const
 
 			target.draw(roomShape);
 		}
+	}
+
+	RenderSpecialRoom(target, heroSpawnRoomTexture, bossRoomTexture);
+}
+
+sf::Vector2f Dungeon::GetBossPosition() const
+{
+	sf::Vector2f position = GetRoomCenter(bossRoomPosition);
+	position.x -= Config::TileSize * 2.f;
+
+	return position;
+}
+
+sf::Vector2f Dungeon::GetHeroSpawnPosition() const
+{
+	sf::Vector2f position = GetRoomCenter(startRoomPosition);
+	position.x += Config::TileSize * 2.f;
+
+	return position;
+}
+
+void Dungeon::RenderSpecialRoom(sf::RenderTarget& target, const sf::Texture& heroSpawnRoomTexture, const sf::Texture& bossRoomTexture) const
+{
+	const float specialRoomSize = Config::TileSize;
+
+	// Boss Room
+	{
+		sf::Sprite sprite(bossRoomTexture);
+
+		const sf::Vector2u textureSize = bossRoomTexture.getSize();
+
+		sprite.setOrigin({
+			textureSize.x * 0.5f,
+			textureSize.y * 0.5f
+			});
+
+		sprite.setScale({
+			specialRoomSize / static_cast<float>(textureSize.x),
+			specialRoomSize / static_cast<float>(textureSize.y)
+			});
+
+		sprite.setPosition(GetBossPosition());
+
+		target.draw(sprite);
+	}
+
+	// Hero Spawn Room
+	{
+		sf::Sprite sprite(heroSpawnRoomTexture);
+
+		const sf::Vector2u textureSize = heroSpawnRoomTexture.getSize();
+
+		sprite.setOrigin({
+			textureSize.x * 0.5f,
+			textureSize.y * 0.5f
+			});
+
+		sprite.setScale({
+			specialRoomSize / static_cast<float>(textureSize.x),
+			specialRoomSize / static_cast<float>(textureSize.y)
+			});
+
+		sprite.setPosition(GetHeroSpawnPosition());
+
+		target.draw(sprite);
 	}
 }

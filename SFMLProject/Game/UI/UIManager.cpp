@@ -6,6 +6,7 @@
 #include "Game/UI/RewardUI.h"
 #include "Game/UI/GameOverUI.h"
 #include "Game/UI/InGameHUD.h"
+#include "Game/UI/LoadoutUI.h"
 
 UIManager::UIManager() {}
 UIManager::~UIManager() = default;
@@ -30,6 +31,7 @@ void UIManager::Initialize(
 	rewardUI = std::make_unique<RewardUI>(font);
 	gameOverUI = std::make_unique<GameOverUI>(font);
     inGameHUD = std::make_unique<InGameHUD>(font, monsterIds, trapIds);
+	loadoutUI = std::make_unique<LoadoutUI>(font);
 }
 
 void UIManager::Update(
@@ -64,6 +66,9 @@ void UIManager::Update(
         case UIScreen::Shop:
             // shopUI->Update(mousePosition);
             break;
+        case UIScreen::Loadout:
+            loadoutUI->Update(mousePosition);
+			break;
         case UIScreen::Reward:
             rewardUI->Update(mousePosition, stageManager.GetCurrentStage(), rewardManager);
             break;
@@ -91,6 +96,8 @@ std::optional<UIAction> UIManager::HandleMousePressed(sf::Vector2f mousePosition
         case UIScreen::Shop:
             // return shopUI->HandleMousePressed(mousePosition);
             break;
+		case UIScreen::Loadout:
+            return loadoutUI->HandleMousePressed(mousePosition);
         case UIScreen::Reward:
             return rewardUI->HandleMousePressed(mousePosition);
             break;
@@ -124,6 +131,9 @@ void UIManager::Render(sf::RenderTarget& target) const
         case UIScreen::Shop:
             // shopUI->Render(target);
             break;
+		case UIScreen::Loadout:
+            loadoutUI->Render(target);
+			break;
         case UIScreen::Reward:
             rewardUI->Render(target);
             break;
@@ -171,4 +181,35 @@ void UIManager::ResetIntro()
     {
         introUI->Reset();
     }
+}
+
+void UIManager::OpenLoadout(
+    const std::vector<std::string>& monsterIds,
+    const std::vector<std::string>& trapIds,
+    const std::vector<std::string>& selectedMonsterIds,
+    const std::vector<std::string>& selectedTrapIds)
+{
+    loadoutUI->SetOptions(
+        monsterIds,
+        trapIds,
+        selectedMonsterIds,
+        selectedTrapIds
+    );
+
+    SetScreen(UIScreen::Loadout);
+}
+
+const std::vector<std::string>& UIManager::GetSelectedLoadoutMonsters() const
+{
+    return loadoutUI->GetSelectedMonsterIds();
+}
+
+const std::vector<std::string>& UIManager::GetSelectedLoadoutTraps() const
+{
+    return loadoutUI->GetSelectedTrapIds();
+}
+
+void UIManager::SetInGameLoadout(const std::vector<std::string>& monsterIds, const std::vector<std::string>& trapIds)
+{
+	inGameHUD->SetPlacementIds(monsterIds, trapIds);
 }

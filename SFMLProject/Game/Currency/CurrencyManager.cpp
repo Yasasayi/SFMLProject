@@ -1,9 +1,9 @@
 #include "CurrencyManager.h"
 
-void CurrencyManager::Initialize(int InitialMana)
+void CurrencyManager::Initialize(int initialSoul, int initialMana)
 {
-	soul = 60;
-	mana = InitialMana;
+	soul = initialSoul;
+	mana = initialMana;
 }
 
 int CurrencyManager::GetSoul() const

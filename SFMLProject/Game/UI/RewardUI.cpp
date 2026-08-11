@@ -11,22 +11,8 @@ RewardUI::RewardUI(const sf::Font& font) :
         static_cast<float>(Config::WindowWidth) * 0.5f;
 
     clearText.setCharacterSize(48);
-    clearText.setPosition({
-        centerX - 180.f,
-        220.f
-        });
-
     expText.setCharacterSize(28);
-    expText.setPosition({
-        centerX - 100.f,
-        330.f
-        });
-
     goldText.setCharacterSize(28);
-    goldText.setPosition({
-        centerX - 100.f,
-        375.f
-        });
 
     const sf::Vector2f buttonSize =
     {
@@ -47,23 +33,37 @@ void RewardUI::Update(
     int stage,
     const RewardManager& rewardManager)
 {
+
+    const float centerX = static_cast<float>(Config::WindowWidth) * 0.5f;
     clearText.setString(
         "STAGE " +
         std::to_string(stage) +
         " CLEAR"
     );
+    clearText.setPosition({
+        centerX - clearText.getLocalBounds().size.x * 0.5f,
+        220.f
+        });
 
     expText.setString(
         "EXP : " +
         std::to_string(rewardManager.GetStageExp()) +
 		"(Bonus : " + std::to_string(rewardManager.GetBonusExp()) + ")"
     );
+    expText.setPosition({
+        centerX - expText.getLocalBounds().size.x * 0.5f,
+        300.f
+		});
 
     goldText.setString(
         "GOLD : " +
         std::to_string(rewardManager.GetStageGold()) +
 		"(Bonus : " + std::to_string(rewardManager.GetBonusGold()) + ")"
     );
+    goldText.setPosition({
+        centerX - goldText.getLocalBounds().size.x * 0.5f,
+		340.f
+        });
 
     confirmButton.Update(mousePosition);
 }
