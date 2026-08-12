@@ -168,6 +168,7 @@
     <ClCompile Include="Game\UI\RewardUI.cpp" />
     <ClCompile Include="Game\Upgrade\UpgradeManager.cpp" />
     <ClCompile Include="Game\UI\ShopUI.cpp" />
+    <ClCompile Include="Game\UI\SaveLoadUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\UI\GameOverUI.h" />
@@ -212,6 +213,7 @@
     <ClInclude Include="Game\UI\RewardUI.h" />
     <ClInclude Include="Game\Upgrade\UpgradeManager.h" />
     <ClInclude Include="Game\UI\ShopUI.h" />
+    <ClInclude Include="Game\UI\SaveLoadUI.h" />
     <ClInclude Include="Utils\json.hpp" />
     <ClInclude Include="Utils\Random.h" />
     <ClInclude Include="Game\Wave\WaveManager.h" />

@@ -46,6 +46,22 @@ void Button::SetEnabled(bool value)
     enabled = value;
 }
 
+void Button::SetText(const std::string& label)
+{
+    text.setString(label);
+    SetPosition(background.getPosition());
+}
+
+sf::Vector2f Button::GetPosition() const
+{
+    return background.getPosition();
+}
+
+sf::Vector2f Button::GetSize() const
+{
+    return background.getSize();
+}
+
 void Button::Update(sf::Vector2f mousePosition)
 {
     hovered = Contains(mousePosition);

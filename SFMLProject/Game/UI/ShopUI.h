@@ -6,6 +6,7 @@
 #include <vector>
 #include "Game/UI/Button.h"
 #include "Game/UI/UITypes.h"
+#include "Resource/Texture/TextureManager.h"
 
 class MonsterDataLoader;
 class TrapDataLoader;
@@ -19,6 +20,8 @@ private:
 
     sf::Text titleText;
     sf::Text goldText;
+
+    sf::Sprite goldIcon;
 
     sf::Text monsterTitleText;
     sf::Text trapTitleText;
@@ -46,7 +49,8 @@ public:
     ShopUI(
         const sf::Font& font,
         const MonsterDataLoader& monsterDataLoader,
-        const TrapDataLoader& trapDataLoader
+        const TrapDataLoader& trapDataLoader,
+		TextureManager& textureManager
     );
 
     void Update(

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "StageManager.h"
 
 int StageManager::GetCurrentStage() const
@@ -62,6 +63,13 @@ void StageManager::RestartStage()
 void StageManager::GameOver()
 {
 	phase = GamePhase::GameOver;
+}
+
+void StageManager::SetProgress(int stage)
+{
+	currentStage = std::max(1, stage);
+	currentDay = 0;
+	StartNight();
 }
 
 void StageManager::Reset()

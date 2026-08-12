@@ -12,7 +12,6 @@ private:
     bool hovered = false;
     bool selected = false;
 	bool enabled = true;
-
 public:
     Button(
         const sf::Font& font,
@@ -25,6 +24,11 @@ public:
 
     void SetSelected(bool value);
 	void SetEnabled(bool value);
+
+	void SetText(const std::string& label);
+
+	sf::Vector2f GetPosition() const;
+	sf::Vector2f GetSize() const;
 
     void Update(sf::Vector2f mousePosition);
 

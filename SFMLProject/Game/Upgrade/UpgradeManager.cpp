@@ -63,3 +63,24 @@ void UpgradeManager::UpgradeMonsters()
 {
     ++monsterUpgradeLevel;
 }
+
+void UpgradeManager::SetProgress(
+    int upgradeLevel,
+    const std::vector<std::string>& unlockedMonsters,
+    const std::vector<std::string>& unlockedTraps
+)
+{
+    monsterUpgradeLevel = std::max(0, upgradeLevel);
+
+	this->unlockedMonsters.clear();
+    for (const auto& monsterId : unlockedMonsters)
+    {
+        this->unlockedMonsters.insert(monsterId);
+	}
+
+	this->unlockedTraps.clear();
+    for (const auto& trapId : unlockedTraps)
+    {
+        this->unlockedTraps.insert(trapId);
+    }
+}

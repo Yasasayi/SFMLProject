@@ -49,6 +49,7 @@ public:
 	bool HasNextRoom() const;
 	bool HasNavigationPath() const;
 	void ClearNavigationPath();
+	const sf::Vector2i& GetNextRoom() const;
 
 	bool NeedNavigationPath() const;
 

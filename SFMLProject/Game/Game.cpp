@@ -12,6 +12,12 @@ Game::Game() :
 	monsterDataLoader.LoadFromFile("Data/Entities/monsters.json");
 	trapDataLoader.LoadFromFile("Data/Entities/traps.json");
 
+	// init font
+	if (!font.openFromFile("assets/font/neodgm.ttf"))
+	{
+		std::cerr << "Failed to load font" << std::endl;
+	}
+
 	// init camera controller
 	cameraController.Initialize(window.getDefaultView());
 	if (darkLord.has_value())
@@ -26,7 +32,8 @@ Game::Game() :
 		trapDataLoader.GetAllTrapIds(),
 		monsterDataLoader,
 		trapDataLoader,
-		textureManager);
+		textureManager,
+		saveManager);
 
 	// init background texture
 	InitializeMainMenuBackground();
@@ -64,7 +71,41 @@ void Game::Render()
 		const sf::Texture& heroSpawnRoomTexture = textureManager.GetTexture("assets/tile/rooms/hero_room.png");
 		const sf::Texture& bossRoomTexture = textureManager.GetTexture("assets/tile/rooms/boss_room.png");
 
-		dungeon.Render(window, -1, -1, heroSpawnRoomTexture, bossRoomTexture); // For now, no hover effect
+		int hoverX = -1;
+		int hoverY = -1;
+
+		if (window.hasFocus())
+		{
+			const sf::Vector2f mouseWorldPosition =
+				window.mapPixelToCoords(
+					sf::Mouse::getPosition(window),
+					cameraController.GetView()
+				);
+
+			const auto hoveredRoom = dungeon.WorldToGrid(mouseWorldPosition);
+
+			if (hoveredRoom.has_value())
+			{
+				const sf::Vector2f center = dungeon.GetRoomCenter(hoveredRoom.value());
+
+				const float roomSize = Config::TileSize - Config::TileGap;
+				const float halfRoom = roomSize * 0.5f;
+
+				const bool insideRoom =
+					mouseWorldPosition.x >= center.x - halfRoom &&
+					mouseWorldPosition.x <= center.x + halfRoom &&
+					mouseWorldPosition.y >= center.y - halfRoom &&
+					mouseWorldPosition.y <= center.y + halfRoom;
+
+				if (insideRoom)
+				{
+					hoverX = hoveredRoom->x;
+					hoverY = hoveredRoom->y;
+				}
+			}
+		}
+
+		dungeon.Render(window, hoverX, hoverY, heroSpawnRoomTexture, bossRoomTexture);
 
 		for (const auto& trap : traps)
 		{
@@ -85,6 +126,8 @@ void Game::Render()
 		{
 			hero.Render(window);
 		}
+
+		RenderRewardPopups();
 	}
 	else // default view
 	{
@@ -159,12 +202,23 @@ void Game::ProcessEvents()
 							uiManager.SetScreen(UIScreen::Intro);
 							break;
 						case UIAction::ContinueGame:
+						{
 							// load last save
-							// LoadLastSave();
+							const auto latestSlot = saveManager.GetLatestSlot();
+
+							if (latestSlot.has_value())
+							{
+								LoadGame(latestSlot.value());
+							}
+							else
+							{
+								std::cout << "No save data found." << std::endl;
+							}
+
 							break;
+						}
 						case UIAction::LoadGame:
-							// load saves
-							// LoadGame();
+							uiManager.OpenLoadSlots();
 							break;
 						case UIAction::ExitGame:
 							// exit game
@@ -173,6 +227,7 @@ void Game::ProcessEvents()
 						// lobby
 						case UIAction::OpenShop:
 							uiManager.SetScreen(UIScreen::Shop);
+							InitializeShopBackground();
 							break;
 						case UIAction::StartStage:
 							// StartStage();
@@ -183,8 +238,60 @@ void Game::ProcessEvents()
 							break;
 						}
 						case UIAction::SaveGame:
-							// SaveGame();
+							uiManager.OpenSaveSlots();
 							break;
+						case UIAction::SelectSaveSlot:
+						{
+							const auto slot = uiManager.ConsumeSaveSlot();
+
+							if (!slot.has_value())
+							{
+								break;
+							}
+
+							if (uiManager.GetSaveSlotMode() == SaveSlotMode::Save)
+							{
+								if (SaveGame(slot.value()))
+								{
+									std::cout << "Game saved to slot " << slot.value() << std::endl;
+									uiManager.SetScreen(UIScreen::Lobby);
+									InitializeLobbyBackground();
+								}
+							}
+							else if (uiManager.GetSaveSlotMode() == SaveSlotMode::Load)
+							{
+								LoadGame(slot.value());
+							}
+
+							break;
+						}
+						case UIAction::DeleteSaveSlot:
+						{
+							const auto slot = uiManager.ConsumeDeleteSaveSlot();
+
+							if (!slot.has_value())
+							{
+								break;
+							}
+
+							saveManager.Delete(slot.value());
+							uiManager.RefreshSaveSlots();
+
+							break;
+						}
+						case UIAction::CancelSaveSlot:
+						{
+							if (uiManager.GetSaveSlotMode() == SaveSlotMode::Save)
+							{
+								uiManager.SetScreen(UIScreen::Lobby);
+								InitializeLobbyBackground();
+							}
+							else if (uiManager.GetSaveSlotMode() == SaveSlotMode::Load)
+							{
+								uiManager.SetScreen(UIScreen::MainMenu);
+								InitializeMainMenuBackground();
+							}
+						}
 						// loadout
 						case UIAction::ToggleLoadoutMonster:
 							break;
@@ -315,6 +422,8 @@ void Game::Update(float deltaTime)
 			UpdateNight(deltaTime);
 		}
 
+		UpdateRewardPopups(deltaTime); // Update reward popups
+
 		if (window.hasFocus())
 		{
 			cameraController.Update(deltaTime); // move camera
@@ -325,9 +434,10 @@ void Game::Update(float deltaTime)
 	// const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), cameraController.GetView());
 	const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), window.getDefaultView());
 	const bool introFastForward = sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Space);
+	const bool hasSaveData = !saveManager.GetExistingSlots().empty();
 
 	uiManager.Update(deltaTime, mousePosition, stageManager, currencyManager, rewardManager,
-		upgradeManager, monsterDataLoader, trapDataLoader, gameSpeed, false, introFastForward);
+		upgradeManager, monsterDataLoader, trapDataLoader, gameSpeed, hasSaveData, introFastForward);
 
 	if (uiManager.GetCurrentScreen() == UIScreen::Intro && uiManager.IsIntroFinished())
 	{
@@ -372,7 +482,15 @@ void Game::SpawnDarkLord()
 		throw std::runtime_error("Dark Lord ID not found: " + darkLordId);
 	}
 
-	const DarkLordData& data = darkLordDataLoader.GetDarkLordData(darkLordId);
+	DarkLordData data = darkLordDataLoader.GetDarkLordData(darkLordId);
+	
+	const int level = rewardManager.GetLevel();
+	const int bonusLevel = std::max(0, level - 1); // Bonus level starts from level 2
+
+	data.unitData.hp += static_cast<int>(data.unitData.hp * (1.f + bonusLevel * 0.1f)); // Increase HP by 10% per bonus level
+	data.unitData.atk += static_cast<int>(data.unitData.atk * (1.f + bonusLevel * 0.05f)); // Increase ATK by 5% per bonus level
+	data.unitData.def += bonusLevel; // Increase DEF by 1 per bonus level
+
 	const sf::Texture& idleTexture = textureManager.GetTexture(data.unitData.idleTexturePath);
 	const sf::Texture& moveTexture = textureManager.GetTexture(data.unitData.moveTexturePath);
 	const sf::Texture& attackTexture = textureManager.GetTexture(data.unitData.attackTexturePath);
@@ -643,6 +761,17 @@ void Game::UpdateHero(Hero& hero, float deltaTime)
 		possibleTargets.push_back(monster);
 	}
 
+	if (hero.HasNextRoom())
+	{
+		const sf::Vector2i nextRoomPosition = hero.GetNextRoom();
+		Room& nextRoom = dungeon.GetRoom(nextRoomPosition);
+
+		if (Monster* monster = nextRoom.GetFirstAliveMonster())
+		{
+			possibleTargets.push_back(monster);
+		}
+	}
+
 	if (darkLord.has_value() && darkLord->IsAlive() 
 		&& dungeon.GetRoomIndex(currentRoomPosition) == dungeon.GetBossRoom())
 	{
@@ -762,7 +891,15 @@ void Game::ProcessDeadHeroes()
 		const int expReward = hero.GetExpReward();
 		const int goldReward = hero.GetGoldReward();
 		const int soulReward = hero.GetSoulReward();
-		const int stage = stageManager.GetCurrentStage();
+
+		RewardPopup popup;
+
+		popup.position = hero.GetPosition();
+		popup.soul = soulReward;
+		popup.exp = expReward;
+		popup.gold = goldReward;
+
+		rewardPopups.push_back(popup);
 
 		currencyManager.AddSoul(soulReward);
 		rewardManager.AddHeroReward(expReward, goldReward);
@@ -976,15 +1113,27 @@ void Game::InitializeMainMenuBackground()
 
 void Game::InitializeLobbyBackground()
 {
-	InitializeMainMenuBackground();
-	/*backgroundManager.SetBackground(
+	//InitializeMainMenuBackground();
+	backgroundManager.SetBackground(
 		BackgroundType::Lobby,
 		{ 0.f, 0.f },
 		{
 			static_cast<float>(Config::WindowWidth),
 			static_cast<float>(Config::WindowHeight)
 		}
-	);*/
+	);
+}
+
+void Game::InitializeShopBackground()
+{
+	backgroundManager.SetBackground(
+		BackgroundType::Shop,
+		{ 0.f, 0.f },
+		{
+			static_cast<float>(Config::WindowWidth),
+			static_cast<float>(Config::WindowHeight)
+		}
+	);
 }
 
 void Game::InitializeNewGame()
@@ -1166,6 +1315,316 @@ void Game::ClearObjects()
 	traps.clear();
 
 	rewardedHeroIds.clear();
+	rewardPopups.clear();
 
 	selectedPlacement = {};
+}
+
+void Game::UpdateRewardPopups(float deltaTime)
+{
+	for (RewardPopup& popup : rewardPopups)
+	{
+		popup.elapsedTime += deltaTime;
+
+		popup.position.y -= 30.f * deltaTime;
+	}
+
+	std::erase_if(
+		rewardPopups,
+		[](const RewardPopup& popup)
+		{
+			return
+				popup.elapsedTime >=
+				popup.duration;
+		}
+	);
+}
+
+void Game::RenderRewardPopups()
+{
+	const sf::Texture& soulTexture =
+		textureManager.GetTexture(
+			"assets/ui/soul_icon.png"
+		);
+
+	const sf::Texture& goldTexture =
+		textureManager.GetTexture(
+			"assets/ui/gold_icon.png"
+		);
+
+	constexpr float IconSize = 38.f;
+	constexpr float LineGap = 42.f;
+	constexpr float TextSize = 28.f;
+
+	for (const RewardPopup& popup : rewardPopups)
+	{
+		const float progress = popup.elapsedTime / popup.duration;
+
+		const std::uint8_t alpha =
+			static_cast<std::uint8_t>(
+				255.f *
+				(1.f - progress)
+				);
+
+		sf::Sprite soulIcon(soulTexture);
+		sf::Sprite goldIcon(goldTexture);
+
+		const auto soulSize = soulTexture.getSize();
+		const auto goldSize = goldTexture.getSize();
+
+		soulIcon.setScale({
+			IconSize /
+			static_cast<float>(
+				soulSize.x
+			),
+
+			IconSize /
+			static_cast<float>(
+				soulSize.y
+			)
+			});
+
+		goldIcon.setScale({
+			IconSize /
+			static_cast<float>(
+				goldSize.x
+			),
+
+			IconSize /
+			static_cast<float>(
+				goldSize.y
+			)
+			});
+
+		soulIcon.setColor(
+			sf::Color(
+				255,
+				255,
+				255,
+				alpha
+			)
+		);
+
+		goldIcon.setColor(
+			sf::Color(
+				255,
+				255,
+				255,
+				alpha
+			)
+		);
+
+		sf::Text soulText(
+			font,
+			"+" +
+			std::to_string(
+				popup.soul
+			),
+			TextSize
+		);
+
+		sf::Text expText(
+			font,
+			"Exp +" +
+			std::to_string(
+				popup.exp
+			),
+			TextSize
+		);
+
+		sf::Text goldText(
+			font,
+			"+" +
+			std::to_string(
+				popup.gold
+			),
+			TextSize
+		);
+
+		soulText.setFillColor(
+			sf::Color(
+				220,
+				180,
+				255,
+				alpha
+			)
+		);
+
+		expText.setFillColor(
+			sf::Color(
+				160,
+				220,
+				255,
+				alpha
+			)
+		);
+
+		goldText.setFillColor(
+			sf::Color(
+				255,
+				220,
+				100,
+				alpha
+			)
+		);
+
+		soulText.setOutlineColor(
+			sf::Color(
+				0,
+				0,
+				0,
+				alpha
+			)
+		);
+
+		expText.setOutlineColor(
+			sf::Color(
+				0,
+				0,
+				0,
+				alpha
+			)
+		);
+
+		goldText.setOutlineColor(
+			sf::Color(
+				0,
+				0,
+				0,
+				alpha
+			)
+		);
+
+		soulText.setOutlineThickness(1.f);
+		expText.setOutlineThickness(1.f);
+		goldText.setOutlineThickness(1.f);
+
+		const float startX = popup.position.x - 65.f;
+		const float startY = popup.position.y - 110.f;
+
+		soulIcon.setPosition({
+			startX,
+			startY
+			});
+
+		soulText.setPosition({
+			startX +
+			IconSize +
+			8.f,
+			startY +
+			2.f
+			});
+
+		expText.setPosition({
+			startX +
+			IconSize +
+			10.f,
+			startY +
+			LineGap +
+			2.f
+			});
+
+		goldIcon.setPosition({
+			startX,
+			startY +
+			LineGap * 2.f
+			});
+
+		goldText.setPosition({
+			startX +
+			IconSize +
+			8.f,
+			startY +
+			LineGap * 2.f +
+			2.f
+			});
+
+		window.draw(soulIcon);
+		window.draw(soulText);
+
+		window.draw(expText);
+
+		window.draw(goldIcon);
+		window.draw(goldText);
+	}
+}
+
+SaveData Game::CreateSaveData() const
+{
+	SaveData data;
+
+	data.level = rewardManager.GetLevel();
+	data.exp = rewardManager.GetExp();
+	data.gold = rewardManager.GetGold();
+	
+	data.currentStage = stageManager.GetCurrentStage();
+
+	data.monsterUpgradeLevel = upgradeManager.GetMonsterUpgradeLevel();
+
+	const auto& unlockedMonsters = upgradeManager.GetUnlockedMonsters();
+	data.unlockedMonsters.assign(unlockedMonsters.begin(), unlockedMonsters.end());
+
+	const auto& unlockedTraps = upgradeManager.GetUnlockedTraps();
+	data.unlockedTraps.assign(unlockedTraps.begin(), unlockedTraps.end());
+
+	data.selectedMonsterIds = selectedMonsterIds;
+	data.selectedTrapIds = selectedTrapIds;
+
+	return data;
+}
+
+bool Game::SaveGame(int slot)
+{
+	const SaveData data = CreateSaveData();
+
+	return saveManager.Save(slot, data);
+}
+
+bool Game::LoadGame(int slot)
+{
+	SaveData data;
+
+	if (!saveManager.Load(slot, data))
+	{
+		return false;
+	}
+
+	ClearObjects();
+
+	darkLord.reset();
+
+	nextHeroId = 1;
+	gameSpeed = 1.f;
+
+	rewardManager.SetProgress(data.level, data.exp, data.gold);
+	upgradeManager.SetProgress(data.monsterUpgradeLevel, data.unlockedMonsters, data.unlockedTraps);
+	stageManager.SetProgress(data.currentStage);
+
+	selectedMonsterIds = data.selectedMonsterIds;
+
+	selectedTrapIds = data.selectedTrapIds;
+
+	// exception handling for empty loadout
+	if (selectedMonsterIds.empty())
+	{
+		selectedMonsterIds = {
+			"slime",
+			"goblin",
+			"imp"
+		};
+	}
+
+	if (selectedTrapIds.empty())
+	{
+		selectedTrapIds = {
+			"spike_trap"
+		};
+	}
+
+	uiManager.SetInGameLoadout(selectedMonsterIds, selectedTrapIds);
+	uiManager.SetScreen(UIScreen::Lobby);
+
+	InitializeLobbyBackground();
+
+	return true;
 }

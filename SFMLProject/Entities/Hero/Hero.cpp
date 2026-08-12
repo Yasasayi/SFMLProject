@@ -327,3 +327,8 @@ void Hero::UpdateStatusEffects(float deltaTime)
 		}
 	}
 }
+
+const sf::Vector2i& Hero::GetNextRoom() const
+{
+	return nextRoom;
+}

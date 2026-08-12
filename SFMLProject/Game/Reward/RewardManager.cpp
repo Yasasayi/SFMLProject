@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "RewardManager.h"
 
 int RewardManager::GetLevel() const
@@ -104,6 +105,15 @@ bool RewardManager::SpendGold(int amount)
     gold -= amount;
 
     return true;
+}
+
+void RewardManager::SetProgress(int level, int exp, int gold)
+{
+    this->level = std::max(1, level);
+    this->exp = std::max(0, exp);
+    this->gold = std::max(0, gold);
+
+    ResetStageRewards();
 }
 
 void RewardManager::ResetStageRewards()

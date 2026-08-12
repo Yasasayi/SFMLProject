@@ -1,10 +1,14 @@
 #include <algorithm>
 #include "LoadoutUI.h"
 #include "Game/GameConfig.h"
+#include "Entities/Monster/MonsterDataLoader.h"
+#include "Entities/Trap/TrapDataLoader.h"
 
-LoadoutUI::LoadoutUI(const sf::Font& font)
+LoadoutUI::LoadoutUI(const sf::Font& font, const MonsterDataLoader& monsterDataLoader, const TrapDataLoader& trapDataLoader)
     :
     font(font),
+    monsterDataLoader(monsterDataLoader),
+    trapDataLoader(trapDataLoader),
 
     titleText(font),
     monsterTitleText(font),
@@ -138,10 +142,11 @@ void LoadoutUI::RebuildButtons()
     constexpr float buttonHeight = 50.f;
     constexpr float gap = 15.f;
 
-    for (const std::string& id :
-        monsterIds)
+    for (const std::string& id : monsterIds)
     {
-        monsterButtons.emplace_back(font, id, 18);
+		const MonsterData& data = monsterDataLoader.GetMonsterData(id);
+
+        monsterButtons.emplace_back(font, data.name, 18);
 
         Button& button = monsterButtons.back();
 
@@ -166,7 +171,9 @@ void LoadoutUI::RebuildButtons()
 
     for (const std::string& id : trapIds)
     {
-        trapButtons.emplace_back(font, id, 18);
+		const TrapData& data = trapDataLoader.GetTrapData(id);
+
+        trapButtons.emplace_back(font, data.name, 18);
 
         Button& button = trapButtons.back();
 

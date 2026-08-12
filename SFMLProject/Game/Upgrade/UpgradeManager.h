@@ -28,5 +28,11 @@ public:
 
     void UpgradeMonsters();
 
+    void SetProgress(
+        int upgradeLevel,
+        const std::vector<std::string>& unlockedMonsters,
+        const std::vector<std::string>& unlockedTraps
+	);
+
     void Reset();
 };

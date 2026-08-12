@@ -1,11 +1,12 @@
 #include "LobbyUI.h"
 #include "Game/GameConfig.h"
 
-LobbyUI::LobbyUI(const sf::Font& font) :
+LobbyUI::LobbyUI(const sf::Font& font, TextureManager& textureManager) :
 	stageText(font),
 	levelText(font),
 	expText(font),
 	goldText(font),
+	goldIcon(textureManager.GetTexture("assets/ui/gold_icon.png")),
     saveButton(font, "Save", 24),
     shopButton(font, "Shop", 26),
     startStageButton(font, "Stage Start", 32)
@@ -23,8 +24,13 @@ LobbyUI::LobbyUI(const sf::Font& font) :
 	expText.setCharacterSize(24);
 	expText.setPosition({ 40.f, 130.f });
 
+	goldIcon.setPosition({ 40.f, 164.f });
+
+	const auto goldTextureSize = goldIcon.getTexture().getSize();
+	goldIcon.setScale({ 30.f / static_cast<float>(goldTextureSize.x), 30.f / static_cast<float>(goldTextureSize.y) });
+
 	goldText.setCharacterSize(24);
-	goldText.setPosition({ 40.f, 165.f });
+	goldText.setPosition({ 78.f, 165.f });
 
     // buttons
     const float windowWidth = static_cast<float>(Config::WindowWidth);
@@ -64,7 +70,7 @@ void LobbyUI::Update(sf::Vector2f mousePosition, const StageManager& stageManage
 	stageText.setString("Next Stage : " + std::to_string(stageManager.GetCurrentStage()));
 	levelText.setString("Level : " + std::to_string(rewardManager.GetLevel()));
 	expText.setString("EXP : " + std::to_string(rewardManager.GetExp()) + " / " + std::to_string(rewardManager.GetExpToNextLevel()));
-	goldText.setString("Gold : " + std::to_string(rewardManager.GetGold()));
+	goldText.setString(std::to_string(rewardManager.GetGold()));
 
     saveButton.Update(mousePosition);
     shopButton.Update(mousePosition);
@@ -96,6 +102,8 @@ void LobbyUI::Render(sf::RenderTarget& target) const
 	target.draw(stageText);
 	target.draw(levelText);
 	target.draw(expText);
+
+	target.draw(goldIcon);
 	target.draw(goldText);
 
     saveButton.Render(target);

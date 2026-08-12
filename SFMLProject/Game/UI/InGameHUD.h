@@ -6,9 +6,12 @@
 #include <string>
 #include "Game/UI/UITypes.h"
 #include "Game/UI/Button.h"
+#include "Resource/Texture/TextureManager.h"
 
 class StageManager;
 class CurrencyManager;
+class MonsterDataLoader;
+class TrapDataLoader;
 
 class InGameHUD
 {
@@ -22,6 +25,12 @@ private:
     sf::Text phaseText;
     sf::Text soulText;
     sf::Text manaText;
+
+	const sf::Texture& soulCostTexture;
+	const sf::Texture& manaCostTexture;
+
+	sf::Sprite soulIcon;
+	sf::Sprite manaIcon;
 
     Button monsterButton;
     Button trapButton;
@@ -39,15 +48,21 @@ private:
 	std::vector<std::string> monsterIds;
 	std::vector<std::string> trapIds;
 
+	const MonsterDataLoader& monsterDataLoader;
+	const TrapDataLoader& trapDataLoader;
+
     float currentGameSpeed = 1.f;
 
     void OpenPlacementList();
 	void ClosePlacementList();
 public:
-    explicit InGameHUD(
+    InGameHUD(
         const sf::Font& font, 
         const std::vector<std::string>& monsterIds, 
-        const std::vector<std::string>& trapIds);
+        const std::vector<std::string>& trapIds,
+		const MonsterDataLoader& monsterDataLoader,
+		const TrapDataLoader& trapDataLoader,
+        TextureManager& textureManager);
 
     void Update(
         sf::Vector2f mousePosition,

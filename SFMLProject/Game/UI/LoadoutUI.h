@@ -1,13 +1,14 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-
 #include <optional>
 #include <string>
 #include <vector>
-
 #include "Game/UI/Button.h"
 #include "Game/UI/UITypes.h"
+
+class MonsterDataLoader;
+class TrapDataLoader;
 
 class LoadoutUI
 {
@@ -34,6 +35,9 @@ private:
     Button startButton;
     Button backButton;
 
+	const MonsterDataLoader& monsterDataLoader;
+	const TrapDataLoader& trapDataLoader;
+
     static constexpr std::size_t MaxSelectionCount = 3;
 
     bool ContainsId(const std::vector<std::string>& ids, const std::string& id) const;
@@ -43,7 +47,7 @@ private:
 
     void RebuildButtons();
 public:
-    explicit LoadoutUI(const sf::Font& font);
+    LoadoutUI(const sf::Font& font, const MonsterDataLoader& monsterDataLoader, const TrapDataLoader& trapDataLoader);
 
     void SetOptions(
         const std::vector<std::string>& monsterIds,

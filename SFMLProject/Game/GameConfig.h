@@ -7,7 +7,7 @@ namespace Config
 	inline constexpr unsigned int WindowHeight = 720;
 	// tile size
 	inline constexpr float TileSize = 256.f;
-	inline constexpr float TileGap = 8.f;
+	inline constexpr float TileGap = 32.f;
 	// grid start position
 	inline constexpr float GridStartX = 200.f;
 	inline constexpr float GridStartY = 200.f;

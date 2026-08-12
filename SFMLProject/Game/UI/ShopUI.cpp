@@ -9,10 +9,12 @@
 ShopUI::ShopUI(
     const sf::Font& font,
     const MonsterDataLoader& monsterDataLoader,
-    const TrapDataLoader& trapDataLoader)
+    const TrapDataLoader& trapDataLoader,
+	TextureManager& textureManager)
     : font(font),
     titleText(font),
     goldText(font),
+	goldIcon(textureManager.GetTexture("assets/ui/gold_icon.png")),
     monsterTitleText(font),
     trapTitleText(font),
     upgradeTitleText(font),
@@ -26,11 +28,29 @@ ShopUI::ShopUI(
         60.f,
         40.f
         });
+    
+    goldIcon.setPosition({
+        60.f,
+        102.f
+        });
+    const auto goldTextureSize = goldIcon.getTexture().getSize();
+
+    goldIcon.setScale({
+        30.f /
+        static_cast<float>(
+            goldTextureSize.x
+        ),
+
+        30.f /
+        static_cast<float>(
+            goldTextureSize.y
+        )
+        });
 
     goldText.setCharacterSize(26);
     goldText.setPosition({
-        60.f,
-        100.f
+        98.f,
+        102.f
         });
 
     monsterTitleText.setString(
@@ -82,7 +102,7 @@ ShopUI::ShopUI(
         static_cast<float>(
             Config::WindowWidth
         ) - 390.f,
-        350.f
+        400.f
         });
 
     backButton.SetSize({
@@ -121,7 +141,7 @@ void ShopUI::BuildMonsterButtons(const MonsterDataLoader& monsterDataLoader)
         const MonsterData& data = monsterDataLoader.GetMonsterData(id);
 
         const std::string label =
-            id +
+            data.name +
             "\n" +
             std::to_string(
                 data.unlockCost
@@ -173,7 +193,7 @@ void ShopUI::BuildTrapButtons(const TrapDataLoader& trapDataLoader)
         const TrapData& data = trapDataLoader.GetTrapData(id);
 
         const std::string label =
-            id +
+            data.name +
             "\n" +
             std::to_string(
                 data.unlockCost
@@ -213,7 +233,6 @@ void ShopUI::Update(
     const TrapDataLoader& trapDataLoader)
 {
     goldText.setString(
-        "Gold : " +
         std::to_string(
             rewardManager.GetGold()
         )
@@ -371,6 +390,7 @@ std::optional<UIAction> ShopUI::HandleMousePressed(sf::Vector2f mousePosition)
 void ShopUI::Render(sf::RenderTarget& target) const
 {
     target.draw(titleText);
+	target.draw(goldIcon);
     target.draw(goldText);
 
     target.draw(

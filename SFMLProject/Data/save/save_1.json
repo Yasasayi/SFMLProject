@@ -1,0 +1,23 @@
+{
+    "currentStage": 1,
+    "exp": 0,
+    "gold": 0,
+    "level": 1,
+    "monsterUpgradeLevel": 0,
+    "selectedMonsterIds": [
+        "slime",
+        "goblin",
+        "imp"
+    ],
+    "selectedTrapIds": [
+        "spike_trap"
+    ],
+    "unlockedMonsters": [
+        "slime",
+        "goblin",
+        "imp"
+    ],
+    "unlockedTraps": [
+        "spike_trap"
+    ]
+}

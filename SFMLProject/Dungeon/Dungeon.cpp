@@ -552,7 +552,14 @@ int Dungeon::GetSize() const
 void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf::Texture& heroSpawnRoomTexture, const sf::Texture& bossRoomTexture) const
 {
 	const float roomSize = Config::TileSize - Config::TileGap;
-	const float passageThickness = 10.f;
+
+	const float passageThickness = roomSize * 0.38f;
+	const float roomOutlineThickness = 8.f;
+
+	const sf::Color wallColor = sf::Color::Transparent;
+	const sf::Color floorColor = sf::Color(120, 120, 120, 120);
+	const sf::Color hoverWallColor = sf::Color(80, 80, 95, 80);
+	const sf::Color hoverFloorColor = sf::Color(190, 190, 200, 180);
 
 	for (int y = 0; y < size; ++y)
 	{
@@ -570,13 +577,15 @@ void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf:
 				if (IsValidRoom(rightPosition))
 				{
 					const sf::Vector2f rightCenter = GetRoomCenter(rightPosition);
-					const float length = rightCenter.x - center.x;
+					const float startX = center.x + roomSize * 0.5f;
+					const float endX = rightCenter.x - roomSize * 0.5f;
+					const float length = endX - startX;
 
 					sf::RectangleShape passage({ length, passageThickness });
 
-					passage.setOrigin({ 0.f, passageThickness / 2.f });
-					passage.setPosition(center);
-					passage.setFillColor(sf::Color::Red);
+					passage.setOrigin({ 0.f, passageThickness * 0.5f });
+					passage.setPosition({ startX, center.y });
+					passage.setFillColor(floorColor);
 
 					target.draw(passage);
 				}
@@ -589,17 +598,63 @@ void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf:
 				if (IsValidRoom(downPosition))
 				{
 					const sf::Vector2f downCenter = GetRoomCenter(downPosition);
-					const float length = downCenter.y - center.y;
+					const float startY = center.y + roomSize * 0.5f;
+					const float endY = downCenter.y - roomSize * 0.5f;
+					const float length = endY - startY;
 
 					sf::RectangleShape passage({ passageThickness, length });
 
-					passage.setOrigin({ passageThickness / 2.f, 0.f });
-					passage.setPosition(center);
-					passage.setFillColor(sf::Color::Red);
+					passage.setOrigin({ passageThickness * 0.5f, 0.f });
+					passage.setPosition({ center.x, startY });
+					passage.setFillColor(floorColor);
 
 					target.draw(passage);
 				}
 			}
+		}
+	}
+	// path to boss room
+	{
+		const sf::Vector2f bossEntranceCenter = GetRoomCenter(bossRoomPosition);
+		const sf::Vector2f bossCenter = GetBossPosition();
+		
+		const float bossRoomSize = Config::TileSize * 2.5f;
+
+		const float startX = bossEntranceCenter.x - roomSize * 0.5f;
+		const float endX = bossCenter.x + bossRoomSize * 0.5f;
+		const float length = startX - endX;
+
+		if (length > 0.f)
+		{
+			sf::RectangleShape passage({ length, passageThickness });
+
+			passage.setOrigin({ 0.f, passageThickness * 0.5f });
+			passage.setPosition({ endX, bossEntranceCenter.y });
+			passage.setFillColor(floorColor);
+
+			target.draw(passage);
+		}
+	}
+	// path to dungeon from hero spawn room
+	{
+		const sf::Vector2f heroEntranceCenter = GetRoomCenter(startRoomPosition);
+		const sf::Vector2f heroCenter = GetHeroSpawnPosition();
+
+		const float heroRoomSize = Config::TileSize * 2.5f;
+
+		const float startX = heroEntranceCenter.x + roomSize * 0.5f;
+		const float endX = heroCenter.x - heroRoomSize * 0.5f;
+		const float length = endX - startX;
+
+		if (length > 0.f)
+		{
+			sf::RectangleShape passage({ length, passageThickness });
+
+			passage.setOrigin({ 0.f, passageThickness * 0.5f });
+			passage.setPosition({ startX, heroEntranceCenter.y });
+			passage.setFillColor(floorColor);
+
+			target.draw(passage);
 		}
 	}
 
@@ -612,18 +667,86 @@ void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf:
 			const Room& room = GetRoom(roomPosition);
 
 			const sf::Vector2f center = GetRoomCenter(roomPosition);
-			const float roomSize = Config::TileSize - Config::TileGap;
+
+			const float halfRoom = roomSize * 0.5f;
+
+			const bool hovered =
+				x == hoverX &&
+				y == hoverY;
+
+			const sf::Color currentWallColor =
+				hovered
+				? hoverWallColor
+				: wallColor;
+
+			const sf::Color currentFloorColor =
+				hovered
+				? hoverFloorColor
+				: floorColor;
 
 			sf::RectangleShape roomShape({ roomSize, roomSize });
 
-			roomShape.setOrigin({ roomSize / 2.f, roomSize / 2.f });
+			roomShape.setOrigin({ halfRoom, halfRoom });
 			roomShape.setPosition(center);
-			roomShape.setFillColor(sf::Color::Transparent);
+			roomShape.setFillColor(currentWallColor);
 
-			roomShape.setOutlineThickness(3.f);
-			roomShape.setOutlineColor({ 100, 100, 100 });
+			roomShape.setOutlineThickness(hovered ? roomOutlineThickness + 4.f : roomOutlineThickness);
+			roomShape.setOutlineColor(hovered ? sf::Color(230, 210, 120) : sf::Color( 100, 100, 100 ));
 
 			target.draw(roomShape);
+
+			// draw path in room
+			sf::RectangleShape centerFloor({ passageThickness, passageThickness });
+
+			centerFloor.setOrigin({ passageThickness * 0.5f, passageThickness * 0.5f });
+			centerFloor.setPosition(center);
+			centerFloor.setFillColor(currentFloorColor);
+
+			target.draw(centerFloor);
+
+			if (room.IsOpenUp())
+			{
+				sf::RectangleShape upFloor({ passageThickness, halfRoom });
+
+				upFloor.setOrigin({ passageThickness * 0.5f, halfRoom });
+				upFloor.setPosition(center);
+				upFloor.setFillColor(currentFloorColor);
+
+				target.draw(upFloor);
+			}
+
+			if (room.IsOpenDown())
+			{
+				sf::RectangleShape downFloor({ passageThickness, halfRoom });
+
+				downFloor.setOrigin({ passageThickness * 0.5f, 0.f });
+				downFloor.setPosition(center);
+				downFloor.setFillColor(currentFloorColor);
+
+				target.draw(downFloor);
+			}
+
+			if (room.IsOpenLeft() || roomPosition == bossRoomPosition)
+			{
+				sf::RectangleShape leftFloor({ halfRoom, passageThickness });
+
+				leftFloor.setOrigin({ halfRoom, passageThickness * 0.5f });
+				leftFloor.setPosition(center);
+				leftFloor.setFillColor(currentFloorColor);
+
+				target.draw(leftFloor);
+			}
+
+			if (room.IsOpenRight() || roomPosition == startRoomPosition)
+			{
+				sf::RectangleShape rightFloor({ halfRoom, passageThickness });
+
+				rightFloor.setOrigin({ 0.f, passageThickness * 0.5f });
+				rightFloor.setPosition(center);
+				rightFloor.setFillColor(currentFloorColor);
+
+				target.draw(rightFloor);
+			}
 		}
 	}
 

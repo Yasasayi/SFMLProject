@@ -8,6 +8,8 @@
 #include "Game/UI/InGameHUD.h"
 #include "Game/UI/LoadoutUI.h"
 #include "Game/UI/ShopUI.h"
+#include "Game/UI/SaveLoadUI.h"
+#include "Game/Save/SaveManager.h"
 
 UIManager::UIManager() {}
 UIManager::~UIManager() = default;
@@ -18,7 +20,8 @@ void UIManager::Initialize(
     const std::vector<std::string>& trapIds,
 	const MonsterDataLoader& monsterDataLoader,
 	const TrapDataLoader& trapDataLoader,
-	TextureManager& textureManager)
+	TextureManager& textureManager,
+    const SaveManager& saveManager)
 {
     if (!font.openFromFile(fontPath))
     {
@@ -30,12 +33,13 @@ void UIManager::Initialize(
     
 	introUI = std::make_unique<IntroUI>(font);
 	mainMenu = std::make_unique<MainMenuUI>(font, textureManager);
-	lobbyUI = std::make_unique<LobbyUI>(font);
+	lobbyUI = std::make_unique<LobbyUI>(font, textureManager);
 	rewardUI = std::make_unique<RewardUI>(font);
 	gameOverUI = std::make_unique<GameOverUI>(font);
-    inGameHUD = std::make_unique<InGameHUD>(font, monsterIds, trapIds);
-	loadoutUI = std::make_unique<LoadoutUI>(font);
-	shopUI = std::make_unique<ShopUI>(font, monsterDataLoader, trapDataLoader);
+    inGameHUD = std::make_unique<InGameHUD>(font, monsterIds, trapIds, monsterDataLoader, trapDataLoader, textureManager);
+	loadoutUI = std::make_unique<LoadoutUI>(font, monsterDataLoader, trapDataLoader);
+	shopUI = std::make_unique<ShopUI>(font, monsterDataLoader, trapDataLoader, textureManager);
+	saveLoadUI = std::make_unique<SaveLoadUI>(font, saveManager);
 }
 
 void UIManager::Update(
@@ -58,6 +62,9 @@ void UIManager::Update(
             break;
 	    case UIScreen::Intro:
 			introUI->Update(deltaTime, introFastForward);
+            break;
+		case UIScreen::SaveLoad:
+			saveLoadUI->Update(mousePosition);
             break;
         case UIScreen::Lobby:
             lobbyUI->Update(mousePosition, stageManager, rewardManager);
@@ -102,6 +109,8 @@ std::optional<UIAction> UIManager::HandleMousePressed(sf::Vector2f mousePosition
         case UIScreen::Intro:
 			// return introUI->HandleMousePressed(mousePosition);
             break;
+        case UIScreen::SaveLoad:
+			return saveLoadUI->HandleMousePressed(mousePosition);
 		case UIScreen::Lobby:
 			return lobbyUI->HandleMousePressed(mousePosition);
         case UIScreen::InGame:
@@ -133,6 +142,9 @@ void UIManager::Render(sf::RenderTarget& target) const
             break;
         case UIScreen::Intro:
             introUI->Render(target);
+			break;
+		case UIScreen::SaveLoad:
+			saveLoadUI->Render(target);
 			break;
         case UIScreen::Lobby:
             lobbyUI->Render(target);
@@ -243,4 +255,38 @@ std::optional<std::string> UIManager::ConsumeShopTrapId()
         return std::nullopt;
     }
     return shopUI->ConsumeTrapId();
+}
+
+void UIManager::OpenSaveSlots()
+{
+    saveLoadUI->Open(SaveSlotMode::Save);
+
+    SetScreen(UIScreen::SaveLoad);
+}
+
+void UIManager::OpenLoadSlots()
+{
+    saveLoadUI->Open(SaveSlotMode::Load);
+
+    SetScreen(UIScreen::SaveLoad);
+}
+
+std::optional<int> UIManager::ConsumeSaveSlot()
+{
+    return saveLoadUI->ConsumeSelectedSlot();
+}
+
+std::optional<int> UIManager::ConsumeDeleteSaveSlot()
+{
+    return saveLoadUI->ConsumeDeleteSlot();
+}
+
+SaveSlotMode UIManager::GetSaveSlotMode() const
+{
+    return saveLoadUI->GetMode();
+}
+
+void UIManager::RefreshSaveSlots()
+{
+	saveLoadUI->RefreshSlots();
 }

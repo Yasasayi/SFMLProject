@@ -17,12 +17,14 @@ class GameOverUI;
 class LoadoutUI;
 class ShopUI;
 class InGameHUD;
+class SaveLoadUI;
 
 // managers
 class StageManager;
 class CurrencyManager;
 class RewardManager;
 class UpgradeManager;
+class SaveManager;
 
 class UIManager
 {
@@ -38,6 +40,7 @@ private:
     std::unique_ptr<InGameHUD> inGameHUD;
 	std::unique_ptr<LoadoutUI> loadoutUI;
 	std::unique_ptr<ShopUI> shopUI;
+	std::unique_ptr<SaveLoadUI> saveLoadUI;
 public:
     UIManager();
     ~UIManager();
@@ -48,7 +51,8 @@ public:
         const std::vector<std::string>& trapIds,
 		const MonsterDataLoader& monsterDataLoader,
 		const TrapDataLoader& trapDataLoader,
-        TextureManager& textureManager);
+        TextureManager& textureManager,
+        const SaveManager& saveManager);
 
     void Update(
 		float deltaTime,
@@ -88,6 +92,15 @@ public:
 	void SetInGameLoadout(const std::vector<std::string>& monsterIds, const std::vector<std::string>& trapIds);
 
     std::optional<std::string> ConsumeShopMonsterId();
-
     std::optional<std::string> ConsumeShopTrapId();
+
+    void OpenSaveSlots();
+    void OpenLoadSlots();
+
+    std::optional<int> ConsumeSaveSlot();
+    std::optional<int> ConsumeDeleteSaveSlot();
+
+    SaveSlotMode GetSaveSlotMode() const;
+
+    void RefreshSaveSlots();
 };

@@ -12,6 +12,11 @@ enum class UIAction
     LoadGame,
     ExitGame,
 
+    // save/load slot
+    SelectSaveSlot,
+    DeleteSaveSlot,
+    CancelSaveSlot,
+
     // lobby
     OpenShop,
     SaveGame,
@@ -47,7 +52,7 @@ enum class UIScreen
 {
     Intro,
     MainMenu,
-    LoadSave,
+    SaveLoad,
     Lobby,
     InGame,
     Shop,
@@ -61,6 +66,12 @@ enum class PlacementCategory
     None,
     Monster,
     Trap
+};
+
+enum class SaveSlotMode
+{
+    Save,
+    Load
 };
 
 struct PlacementSelection

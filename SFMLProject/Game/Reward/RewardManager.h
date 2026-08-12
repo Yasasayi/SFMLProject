@@ -33,6 +33,8 @@ public:
 
 	bool SpendGold(int amount);
 
+	void SetProgress(int level, int exp, int gold);
+
 	void ResetStageRewards();
     void Reset();
 };

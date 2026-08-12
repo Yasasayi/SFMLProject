@@ -3,14 +3,25 @@
 #include "Game/Stage/StageManager.h"
 #include "Game/Currency/CurrencyManager.h"
 #include "InGameHUD.h"
+#include "Entities/Monster/MonsterDataLoader.h"
+#include "Entities/Trap/TrapDataLoader.h"
 
 #include <iostream> // debug
 
 InGameHUD::InGameHUD(
     const sf::Font& font,
     const std::vector<std::string>& monsterIds,
-    const std::vector<std::string>& trapIds)
-    : font(font), monsterIds(monsterIds), trapIds(trapIds),
+    const std::vector<std::string>& trapIds,
+	const MonsterDataLoader& monsterDataLoader,
+	const TrapDataLoader& trapDataLoader,
+    TextureManager& textureManager)
+    : font(font), monsterIds(monsterIds), trapIds(trapIds), monsterDataLoader(monsterDataLoader), trapDataLoader(trapDataLoader),
+
+	soulIcon(textureManager.GetTexture("assets/ui/soul_icon.png")),
+    manaIcon(textureManager.GetTexture("assets/ui/mana_icon.png")),
+
+	soulCostTexture(textureManager.GetTexture("assets/ui/soul_icon.png")),
+	manaCostTexture(textureManager.GetTexture("assets/ui/mana_icon.png")),
 
     stageText(font, "", 20),
     phaseText(font, "", 22),
@@ -55,6 +66,46 @@ InGameHUD::InGameHUD(
         sf::Color(25, 23, 22, 235)
     );
 
+    soulIcon.setPosition({
+    Config::WindowWidth - 285.f,
+    15.f
+        });
+
+    manaIcon.setPosition({
+        Config::WindowWidth - 155.f,
+        15.f
+        });
+
+    const auto soulSize =
+        soulIcon.getTexture().getSize();
+
+    soulIcon.setScale({
+        28.f /
+        static_cast<float>(
+            soulSize.x
+        ),
+
+        28.f /
+        static_cast<float>(
+            soulSize.y
+        )
+        });
+
+    const auto manaSize =
+        manaIcon.getTexture().getSize();
+
+    manaIcon.setScale({
+        28.f /
+        static_cast<float>(
+            manaSize.x
+        ),
+
+        28.f /
+        static_cast<float>(
+            manaSize.y
+        )
+        });
+
     stageText.setPosition({ 20.f, 18.f });
 
     phaseText.setPosition(
@@ -66,14 +117,14 @@ InGameHUD::InGameHUD(
 
     soulText.setPosition(
         {
-            Config::WindowWidth - 260.f,
+            Config::WindowWidth - 248.f,
             18.f
         }
     );
 
     manaText.setPosition(
         {
-            Config::WindowWidth - 140.f,
+            Config::WindowWidth - 118.f,
             18.f
         }
     );
@@ -141,15 +192,9 @@ void InGameHUD::Update(sf::Vector2f mousePosition, const StageManager& stageMana
         phaseText.setString("GAME OVER");
     }
 
-    soulText.setString(
-        "Soul " +
-        std::to_string(currencyManager.GetSoul())
-    );
+    soulText.setString(std::to_string(currencyManager.GetSoul()));
 
-    manaText.setString(
-        "Mana " +
-        std::to_string(currencyManager.GetMana())
-    );
+    manaText.setString(std::to_string(currencyManager.GetMana()));
 
     currentGameSpeed = gameSpeed;
 
@@ -284,16 +329,79 @@ void InGameHUD::Render(sf::RenderTarget& target) const
 
     target.draw(stageText);
     target.draw(phaseText);
+
+	target.draw(soulIcon);
+	target.draw(manaIcon);
+
     target.draw(soulText);
     target.draw(manaText);
 
     monsterButton.Render(target);
     trapButton.Render(target);
 
-    for (const Button& button : placementButtons)
+    for (std::size_t i = 0; i < placementButtons.size(); ++i)
     {
+        const Button& button =
+            placementButtons[i];
+
         button.Render(target);
-	}
+
+        const sf::Texture* costTexture =
+            nullptr;
+
+        if (category ==
+            PlacementCategory::Monster)
+        {
+            costTexture = &soulCostTexture;
+        }
+        else if (category ==
+            PlacementCategory::Trap)
+        {
+            costTexture = &manaCostTexture;
+        }
+
+        if (costTexture == nullptr)
+        {
+            continue;
+        }
+
+        sf::Sprite costIcon(*costTexture);
+
+        constexpr float IconSize = 18.f;
+
+        const sf::Vector2u textureSize = costTexture->getSize();
+
+        costIcon.setScale({
+            IconSize /
+            static_cast<float>(
+                textureSize.x
+            ),
+
+            IconSize /
+            static_cast<float>(
+                textureSize.y
+            )
+            });
+
+        const sf::Vector2f buttonPosition =
+            button.GetPosition();
+
+        const sf::Vector2f buttonSize =
+            button.GetSize();
+
+        costIcon.setPosition({
+            buttonPosition.x +
+            buttonSize.x * 0.5f -
+            25.f,
+
+            buttonPosition.y +
+            27.f
+            });
+
+        target.draw(
+            costIcon
+        );
+    }
 
     speed1Button.Render(target);
     speed2Button.Render(target);
@@ -344,18 +452,31 @@ void InGameHUD::OpenPlacementList()
 
     for (const std::string& id : *ids)
     {
+        std::string label;
+
+        if (category == PlacementCategory::Monster)
+        {
+            const MonsterData& data = monsterDataLoader.GetMonsterData(id);
+            label = data.name + "\n  " + std::to_string(data.soulCost);
+        }
+        else if (category == PlacementCategory::Trap)
+        {
+            const TrapData& data = trapDataLoader.GetTrapData(id);
+            label = data.name + "\n    " + std::to_string(data.manaCost);
+		}
+
         placementButtons.emplace_back(
             font,
-            id,
-            16
+            label,
+            15
         );
 
         Button& button = placementButtons.back();
 
-        button.SetSize({ 130.f, 36.f });
+        button.SetSize({ 150.f, 48.f });
         button.SetPosition({ x, y });
 
-        x += 138.f;
+        x += 158.f;
     }
 }
 

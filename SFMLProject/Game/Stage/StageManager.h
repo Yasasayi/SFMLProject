@@ -32,6 +32,8 @@ public:
 	void RestartStage();
 	void GameOver();
 
+	void SetProgress(int stage);
+
 	void Reset();
 };
 

@@ -12,11 +12,11 @@ bool CombatManager::IsValidTarget(const Unit& attacker, const Unit& target) cons
 	{
 		return false; // Same type, not a valid target
 	}
-
+	/*
 	if (attacker.GetCurrentRoom() != target.GetCurrentRoom())
 	{
 		return false; // Not in the same room
-	}
+	}*/
 
 	return true;
 }
@@ -64,20 +64,6 @@ void CombatManager::UpdateUnit(Unit& unit, const std::vector<Unit*>& possibleTar
 	else
 	{
 		const sf::Vector2f attackPosition = CalculateAttackPosition(unit, *nearestTarget);
-
-		std::cout
-			<< "unit position: "
-			<< unit.GetPosition().x << ", "
-			<< unit.GetPosition().y
-			<< " / target position: "
-			<< nearestTarget->GetPosition().x << ", "
-			<< nearestTarget->GetPosition().y
-			<< " / attackRange: "
-			<< unit.GetAttackRange()
-			<< " / moveTarget: "
-			<< attackPosition.x << ", "
-			<< attackPosition.y
-			<< '\n';
 
 		unit.SetMoveTarget(attackPosition);
 	}

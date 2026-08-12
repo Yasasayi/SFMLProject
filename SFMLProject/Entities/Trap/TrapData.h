@@ -12,6 +12,8 @@ enum class TrapType
 
 struct TrapData
 {
+    std::string name;
+
 	TrapType type = TrapType::Damage;
 
     int damage = 0;
@@ -28,6 +30,8 @@ struct TrapData
 
 inline void from_json(const nlohmann::json& j, TrapData& data)
 {
+	j.at("name").get_to(data.name);
+
 	const std::string typeStr = j.at("type").get<std::string>();
 
     if (typeStr == "Damage")

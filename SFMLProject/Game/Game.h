@@ -16,8 +16,6 @@
 #include "Entities/Trap/Trap.h"
 #include "Entities/Trap/TrapDataLoader.h"
 #include "Resource/Texture/TextureManager.h"
-#include "Resource/Sound/SoundManager.h"
-#include "Resource/Font/FontManager.h"
 #include "Game/Exploration/ExplorationManager.h"
 #include "Game/Combat/CombatManager.h"
 #include "Game/View/CameraController.h"
@@ -28,12 +26,28 @@
 #include "Game/UI/UIManager.h"
 #include "Game/UI/BackgroundManager.h"
 #include "Game/Upgrade/UpgradeManager.h"
+#include "Game/Save/SaveManager.h"
+
+struct RewardPopup
+{
+	sf::Vector2f position;
+
+	int soul = 0;
+	int exp = 0;
+	int gold = 0;
+
+	float elapsedTime = 0.f;
+	float duration = 1.4f; // seconds
+};
 
 class Game
 {
 private:
 	// window
 	sf::RenderWindow window;
+
+	// font
+	sf::Font font;
 
 	// data loaders and managers
 	HeroDataLoader heroDataLoader;
@@ -51,6 +65,7 @@ private:
 	BackgroundManager backgroundManager;
 	RewardManager rewardManager;
 	UpgradeManager upgradeManager;
+	SaveManager saveManager;
 
 	// game objects
 	Dungeon dungeon;
@@ -98,6 +113,7 @@ private:
 	void InitializeDungeonBackground();
 	void InitializeMainMenuBackground();
 	void InitializeLobbyBackground();
+	void InitializeShopBackground();
 
 	// main menu, lobby and others
 	// void StartNewGame();
@@ -117,6 +133,16 @@ private:
 	bool BuyMonsterUnlock(const std::string& monsterId);
 	bool BuyTrapUnlock(const std::string& trapId);
 	bool BuyMonsterUpgrade();
+
+	// reward popup
+	std::vector<RewardPopup> rewardPopups;
+	void UpdateRewardPopups(float deltaTime);
+	void RenderRewardPopups();
+
+	// save and load
+	SaveData CreateSaveData() const;
+	bool SaveGame(int slot);
+	bool LoadGame(int slot);
 
 	// other methods
 	void SeperateHeroes();
