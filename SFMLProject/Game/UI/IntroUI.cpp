@@ -5,15 +5,17 @@ IntroUI::IntroUI(const sf::Font& font)
     : introText(font)
 {
     const std::string intro =
-        "인트로 테스트중...\n\n"
-        "동해물과 백두산이 마르고 닳도록\n\n"
-        "하느님이 보우하사 우리나라 만세\n"
-        "무궁화 삼천리 화려강산\n\n"
-        "대한사람 대한으로 우리나라 만세\n"
-        "Intro Test 1 2 3...\n\n"
-        "SFML Project\n\n"
-        "디벨로켓 언리얼 11기\n\n"
-        "Unreal Engine";
+        "ESC to Skip, Spacebar to Fast Forward\n\n"
+        "당신은 던전의 마왕입니다\n\n"
+        "던전을 정복하려 하는 영웅들을 막고\n"
+        "던전을 지켜주세요\n\n"
+        "튜토리얼\n\n"
+        "1스테이지 = 5일\n"
+        "각 밤마다 몬스터와 함정을 설치할 수 있고\n"
+        "엔터키를 누르면 낮으로 진입하여\n"
+		"영웅들이 던전을 탐험합니다\n\n"
+        "조작법\n\n"
+        "WASD: 카메라 이동, 마우스 휠: 줌인/아웃";
 	introText.setString(sf::String::fromUtf8(intro.begin(), intro.end()));
 
     introText.setCharacterSize(28);

@@ -2,36 +2,48 @@
   "spike_trap": {
     "name": "Spike Trap",
     "type": "Damage",
-    "damage": 20,
+
+    "damage": 90,
+
     "effectDamage": 0,
     "effectValue": 0.0,
     "effectDuration": 0.0,
+
     "manaCost": 20,
     "unlockCost": 0,
+
     "texturePath": "assets/tile/traps/spike_trap.png"
   },
 
   "poison_trap": {
     "name": "Poison Trap",
     "type": "Poison",
-    "damage": 5,
-    "effectDamage": 5,
+
+    "damage": 35,
+
+    "effectDamage": 22,
     "effectValue": 0.0,
     "effectDuration": 5.0,
+
     "manaCost": 35,
     "unlockCost": 500,
+
     "texturePath": "assets/tile/traps/poison_trap.png"
   },
 
   "freeze_trap": {
     "name": "Freeze Trap",
     "type": "Slow",
-    "damage": 10,
+
+    "damage": 65,
+
     "effectDamage": 0,
-    "effectValue": 0.4,
-    "effectDuration": 4.0,
+    "effectValue": 0.5,
+    "effectDuration": 5.0,
+
     "manaCost": 40,
     "unlockCost": 700,
+
     "texturePath": "assets/tile/traps/freeze_trap.png"
   }
 }

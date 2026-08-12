@@ -1,11 +1,13 @@
 {
   "little_elizabeth": {
-    "hp": 1000,
-    "atk": 60,
-    "def": 15,
-    "attackSpeed": 0.8,
+    "hp": 2200,
+    "atk": 100,
+    "def": 35,
+
+    "attackSpeed": 0.9,
     "moveSpeed": 80.0,
     "attackRange": 200.0,
+
     "idleTexturePath": "assets/darkLord/little_elizabeth/little_elizabeth_idle.png",
     "moveTexturePath": "assets/darkLord/little_elizabeth/little_elizabeth_idle.png",
     "attackTexturePath": "assets/darkLord/little_elizabeth/little_elizabeth_attack.png",
