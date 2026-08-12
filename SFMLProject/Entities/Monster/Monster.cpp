@@ -11,10 +11,11 @@ Monster::Monster(const MonsterData& data,
 {	
 	unitType = UnitType::Villain; // init unitType
 
-	sprite.setScale({ -1.f, 1.f }); // Flip the sprite horizontally
+	sprite.setScale({ -2.f, 2.f }); // Flip the sprite horizontally
 	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Monster::FrameWidth, Config::Unit::Monster::FrameHeight }));
 	sprite.setOrigin({ Config::Unit::Monster::FrameWidth / 2.f, Config::Unit::Monster::FrameHeight / 2.f });
 
+	effectSprite.setScale({ -2.f, 2.f }); // Flip the effect sprite horizontally
 	effectSprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Monster::FrameWidth, Config::Unit::Monster::FrameHeight }));
 	effectSprite.setOrigin({ Config::Unit::Monster::FrameWidth / 2.f, Config::Unit::Monster::FrameHeight / 2.f });
 }
@@ -87,6 +88,11 @@ void Monster::UpdateAnimation(float deltaTime)
 
 void Monster::SetState(State newState)
 {
+	if (state == newState)
+	{
+		return;
+	}
+
 	Unit::SetState(newState);
 
 	sprite.setTextureRect(

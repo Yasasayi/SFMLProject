@@ -77,8 +77,6 @@ private:
 
 	// dark lord spawn
 	void SpawnDarkLord();
-	void PrintDungeonConnections() const; // for debug
-	void PrintTestPath() const; // for debug
 
 	// place and remove monster
 	bool PlaceMonster(const std::string& monsterId, sf::Vector2i roomPosition);
@@ -115,9 +113,15 @@ private:
 	std::vector<std::string> selectedMonsterIds;
 	std::vector<std::string> selectedTrapIds;
 
+	// shop
+	bool BuyMonsterUnlock(const std::string& monsterId);
+	bool BuyTrapUnlock(const std::string& trapId);
+	bool BuyMonsterUpgrade();
+
 	// other methods
 	void SeperateHeroes();
 	PlacementSelection selectedPlacement;
+	void ClearObjects();
 public:
 	Game();
 	~Game();

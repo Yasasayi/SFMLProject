@@ -6,7 +6,11 @@ Trap::Trap(
     const sf::Texture& texture,
     sf::Vector2f position)
     :
+	type(data.type),
     damage(data.damage),
+    effectDamage(data.effectDamage),
+    effectValue(data.effectValue),
+    effectDuration(data.effectDuration),
     manaCost(data.manaCost),
     position(position),
     currentRoom({ 0, 0 }),
@@ -36,6 +40,26 @@ void Trap::Trigger(Hero& hero)
     }
 
     hero.TakeDamage(damage);
+
+    if (!hero.IsAlive())
+    {
+		return;
+    }
+
+    switch (type)
+    {
+    case TrapType::Damage:
+        // Damage is already applied above
+        break;
+    case TrapType::Poison:
+        hero.ApplyPoison(effectDamage, effectDuration);
+        break;
+    case TrapType::Slow:
+        hero.ApplySlow(effectValue, effectDuration);
+        break;
+    default:
+        break;
+    }
 }
 
 int Trap::GetManaCost() const

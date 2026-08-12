@@ -74,7 +74,22 @@ protected:
 	float GetAttackDuration() const;
 	float GetAttackFrameDuration() const;
 
-	// hp bar -> must move to class
+	// hit effect
+	float hitEffectTimer = 0.f;
+	
+	static constexpr float HitWhiteDuration = 0.04f;
+	static constexpr float HitRedDuration = 0.08f;
+	static constexpr float HitShakeDuration = 0.10f;
+
+	float hitShakeTimer = 0.f;
+	float hitShakeStrength = 7.f;
+
+	sf::Vector2f hitShakeOffset = { 0.f, 0.f };
+
+	void StartHitEffect();
+	void UpdateHitEffect(float deltaTime);
+
+	// hp bar
 	sf::RectangleShape hpBarBackground;
 	sf::RectangleShape hpBarFill;
 	void UpdateHPBar();
@@ -111,6 +126,11 @@ public:
 	// setters
 	void SetCurrentRoom(const sf::Vector2i& room);
 	void SetPosition(const sf::Vector2f& position);
+
+	// scaling
+	sf::Vector2f GetVisualSize() const;
+	float GetVisualRadius() const;
+	float GetEffectiveAttackRangeTo(const Unit& other) const;
 
 	// other methods
 	bool StartAttack(Unit& target);

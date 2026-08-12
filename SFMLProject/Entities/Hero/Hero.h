@@ -21,6 +21,13 @@ private:
 	int goldReward;
 	int soulReward;
 
+	int poisonDamage = 0;
+	float poisonDuration = 0.f;
+	float poisonTickTimer = 0.f;
+
+	float slowMultiplier = 1.f;
+	float slowDuration = 0.f;
+
 	bool enteringDungeon = false;
 
 	void UpdateMovement(float deltaTime) override;
@@ -51,6 +58,10 @@ public:
 	int GetExpReward() const;
 	int GetGoldReward() const;
 	int GetSoulReward() const;
+
+	void ApplyPoison(int damagePerTick, float duration);
+	void ApplySlow(float slowAmount, float duration);
+	void UpdateStatusEffects(float deltaTime);
 
 	void StartEnteringDungeon(sf::Vector2f entrancePosition);
 	bool IsEnteringDungeon() const;

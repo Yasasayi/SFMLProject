@@ -24,6 +24,8 @@ Game::Game() :
 		"assets/font/neodgm.ttf", 
 		monsterDataLoader.GetAllMonsterIds(), 
 		trapDataLoader.GetAllTrapIds(),
+		monsterDataLoader,
+		trapDataLoader,
 		textureManager);
 
 	// init background texture
@@ -36,9 +38,6 @@ Game::~Game() {}
 void Game::Run()
 {
 	sf::Clock clock;
-
-	PrintDungeonConnections(); // for debug
-	PrintTestPath(); // for debug
 
 	while (window.isOpen())
 	{
@@ -203,6 +202,32 @@ void Game::ProcessEvents()
 							uiManager.SetScreen(UIScreen::Lobby);
 							InitializeLobbyBackground();
 							break;
+						// shop
+						case UIAction::BuyMonsterUnlock:
+						{
+							const auto monsterId = uiManager.ConsumeShopMonsterId();
+
+							if (monsterId.has_value())
+							{
+								BuyMonsterUnlock(monsterId.value());
+							}
+
+							break;
+						}
+						case UIAction::BuyTrapUnlock:
+						{
+							const auto trapId = uiManager.ConsumeShopTrapId();
+
+							if (trapId.has_value())
+							{
+								BuyTrapUnlock(trapId.value());
+							}
+
+							break;
+						}
+						case UIAction::UpgradeMonsters:
+							BuyMonsterUpgrade();
+							break;
 						// reward
 						case UIAction::ClaimReward:
 							stageManager.StartNextStage();
@@ -301,7 +326,8 @@ void Game::Update(float deltaTime)
 	const sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), window.getDefaultView());
 	const bool introFastForward = sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::Space);
 
-	uiManager.Update(deltaTime, mousePosition, stageManager, currencyManager, rewardManager, gameSpeed, false, introFastForward);
+	uiManager.Update(deltaTime, mousePosition, stageManager, currencyManager, rewardManager,
+		upgradeManager, monsterDataLoader, trapDataLoader, gameSpeed, false, introFastForward);
 
 	if (uiManager.GetCurrentScreen() == UIScreen::Intro && uiManager.IsIntroFinished())
 	{
@@ -588,8 +614,14 @@ void Game::UpdateHero(Hero& hero, float deltaTime)
 {
 	if (!hero.IsAlive())
 	{
-		// explorationManager.CancelReservation(hero.GetId());
+		return;
+	}
 
+	hero.UpdateStatusEffects(deltaTime);
+
+	// Check if the hero is still alive after updating status effects
+	if (!hero.IsAlive())
+	{
 		return;
 	}
 
@@ -638,7 +670,7 @@ void Game::UpdateHero(Hero& hero, float deltaTime)
 
 	const sf::Vector2i arrivedRoom = hero.GetCurrentRoom();
 	Room& arrivedRoomData = dungeon.GetRoom(arrivedRoom);
-
+	// check and trigger trap
 	if (Trap* trap = arrivedRoomData.GetTrap())
 	{
 		trap->Trigger(hero);
@@ -649,6 +681,12 @@ void Game::UpdateHero(Hero& hero, float deltaTime)
 			<< " triggered trap at ("
 			<< arrivedRoom.x << ", "
 			<< arrivedRoom.y << ")\n";
+
+		arrivedRoomData.ClearTrap();
+		std::erase_if(traps, [&trap](const std::unique_ptr<Trap>& currentTrap) 
+			{ 
+				return currentTrap.get() == trap; 
+			});
 
 		if (!hero.IsAlive())
 		{
@@ -696,9 +734,7 @@ void Game::UpdateVillains(float deltaTime)
 			continue;
 		}
 
-		combatManager.UpdateUnit(*monster, possibleTargets
-);
-
+		combatManager.UpdateUnit(*monster, possibleTargets);
 		monster->Update(deltaTime);
 	}
 
@@ -895,8 +931,8 @@ void Game::SeperateHeroes()
 void Game::InitializeDungeonBackground()
 {
 	const float dungeonSize = static_cast<float>(dungeon.GetSize()) * Config::TileSize;
-	const float backgroundWidth = dungeonSize * 3.f;
-	const float backgroundHeight = dungeonSize * 3.f;
+	const float backgroundWidth = dungeonSize * 5.f;
+	const float backgroundHeight = dungeonSize * 5.f;
 
 	const sf::Vector2f backgroundPosition =
 	{
@@ -953,13 +989,9 @@ void Game::InitializeLobbyBackground()
 
 void Game::InitializeNewGame()
 {
-	heroes.clear();
-	monsters.clear();
-	traps.clear();
+	ClearObjects();
 	darkLord.reset();
 
-	selectedPlacement = {};
-	rewardedHeroIds.clear();
 	nextHeroId = 1;
 	gameSpeed = 1.0f;
 
@@ -976,14 +1008,14 @@ void Game::StartStage()
 {
 	uiManager.SetInGameLoadout(selectedMonsterIds, selectedTrapIds);
 
-	heroes.clear();
-	monsters.clear();
-	traps.clear();
+	ClearObjects();
 
 	if (darkLord.has_value())
 	{
 		darkLord->Reset();
 	}
+
+	dungeon.GenerateDungeon();
 
 	stageManager.RestartStage();
 	explorationManager.Reset(
@@ -1063,59 +1095,77 @@ std::vector<std::string> Game::GetUnlockedTrapIds() const
 	return result;
 }
 
-// debug functions
-void Game::PrintDungeonConnections() const
+bool Game::BuyMonsterUnlock(const std::string& monsterId)
 {
-	for (int y = 0; y < 10; ++y)
+	if (!monsterDataLoader.Contains(monsterId))
 	{
-		for (int x = 0; x < 10; ++x)
-		{
-			const sf::Vector2i room{ x, y };
-
-			std::cout
-				<< "Room ("
-				<< x << ", " << y
-				<< "): ";
-
-			const auto connectedRooms =
-				dungeon.GetConnectedRooms(room);
-
-			for (const auto& connected :
-				connectedRooms)
-			{
-				std::cout
-					<< "("
-					<< connected.x << ", "
-					<< connected.y << ") ";
-			}
-
-			std::cout << '\n';
-		}
+		return false;
 	}
+
+	if (upgradeManager.IsMonsterUnlocked(monsterId))
+	{
+		return false;
+	}
+
+	const MonsterData& data = monsterDataLoader.GetMonsterData(monsterId);
+
+	if (!rewardManager.SpendGold(data.unlockCost))
+	{
+		return false;
+	}
+
+	upgradeManager.UnlockMonster(monsterId);
+
+	return true;
 }
 
-void Game::PrintTestPath() const
+bool Game::BuyTrapUnlock(const std::string& trapId)
 {
-	const sf::Vector2i start =
-		dungeon.GetStartRoom();
-
-	const sf::Vector2i boss =
-		dungeon.GetRoomPosition(
-			dungeon.GetBossRoom()
-		);
-
-	const auto path =
-		dungeon.findPath(start, boss);
-
-	std::cout << "Dungeon test path: ";
-
-	for (const auto& room : path)
+	if (!trapDataLoader.Contains(trapId))
 	{
-		std::cout
-			<< "("
-			<< room.x << ", "
-			<< room.y << ") ";
+		return false;
 	}
 
-	std::cout << '\n';
+	if (upgradeManager.IsTrapUnlocked(trapId))
+	{
+		return false;
+	}
+
+	const TrapData& data = trapDataLoader.GetTrapData(trapId);
+
+	if (!rewardManager.SpendGold(data.unlockCost))
+	{
+		return false;
+	}
+
+	upgradeManager.UnlockTrap(trapId);
+
+	return true;
+}
+
+bool Game::BuyMonsterUpgrade()
+{
+	const int cost = upgradeManager.GetMonsterUpgradeCost();
+
+	if (!rewardManager.SpendGold(cost))
+	{
+		return false;
+	}
+
+	upgradeManager.UpgradeMonsters();
+
+	return true;
+}
+
+void Game::ClearObjects()
+{
+	dungeon.ClearDungeon();
+
+	heroes.clear();
+	monsters.clear();
+	traps.clear();
+
+	rewardedHeroIds.clear();
+
+	selectedPlacement = {};
 }

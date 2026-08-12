@@ -15,12 +15,14 @@ class LobbyUI;
 class RewardUI;
 class GameOverUI;
 class LoadoutUI;
+class ShopUI;
+class InGameHUD;
 
-// in game
+// managers
 class StageManager;
 class CurrencyManager;
 class RewardManager;
-class InGameHUD;
+class UpgradeManager;
 
 class UIManager
 {
@@ -35,6 +37,7 @@ private:
 	std::unique_ptr<GameOverUI> gameOverUI;
     std::unique_ptr<InGameHUD> inGameHUD;
 	std::unique_ptr<LoadoutUI> loadoutUI;
+	std::unique_ptr<ShopUI> shopUI;
 public:
     UIManager();
     ~UIManager();
@@ -43,6 +46,8 @@ public:
         const std::string& fontPath, 
         const std::vector<std::string>& monsterIds,
         const std::vector<std::string>& trapIds,
+		const MonsterDataLoader& monsterDataLoader,
+		const TrapDataLoader& trapDataLoader,
         TextureManager& textureManager);
 
     void Update(
@@ -51,6 +56,9 @@ public:
         const StageManager& stageManager,
         const CurrencyManager& currencyManager,
 		const RewardManager& rewardManager,
+		const UpgradeManager& upgradeManager,
+		const MonsterDataLoader& monsterDataLoader,
+		const TrapDataLoader& trapDataLoader,
         float gameSpeed,
 		bool hasSaveData,
 		bool introFastForward
@@ -78,4 +86,8 @@ public:
     const std::vector<std::string>& GetSelectedLoadoutMonsters() const;
     const std::vector<std::string>& GetSelectedLoadoutTraps() const;
 	void SetInGameLoadout(const std::vector<std::string>& monsterIds, const std::vector<std::string>& trapIds);
+
+    std::optional<std::string> ConsumeShopMonsterId();
+
+    std::optional<std::string> ConsumeShopTrapId();
 };

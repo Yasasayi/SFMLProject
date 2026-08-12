@@ -8,7 +8,14 @@ class Hero;
 class Trap
 {
 private:
+    TrapType type;
+
     int damage;
+
+    int effectDamage;
+    float effectValue;
+    float effectDuration;
+
     int manaCost;
 
     sf::Vector2f position;

@@ -26,7 +26,7 @@ private:
 public:
 	explicit Dungeon(int size);
 
-	void GenerateTestDungeon(); // for test pathfinding algorithm
+	void GenerateDungeon();
 
 	sf::Vector2f GridToWorld(sf::Vector2i gridPosion) const;
 	std::optional<sf::Vector2i> WorldToGrid(sf::Vector2f worldPosition) const;
@@ -49,6 +49,9 @@ public:
 
 	sf::Vector2f GetBossPosition() const;
 	sf::Vector2f GetHeroSpawnPosition() const;
+
+	void ClearDungeon(); // clear the dungeon and reset the rooms
+	void CloseAllPassages(); // close all passages in the dungeon
 
 	void Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf::Texture& heroSpawnRoomTexture, const sf::Texture& bossRoomTexture) const;
 

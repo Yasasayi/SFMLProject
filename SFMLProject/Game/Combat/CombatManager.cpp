@@ -34,7 +34,7 @@ sf::Vector2f CombatManager::CalculateAttackPosition(const Unit& attacker, const 
 	}
 
 	const sf::Vector2f direction = delta / distance;
-	const float stopDistance = attacker.GetAttackRange() * 0.99f;
+	const float stopDistance = attacker.GetEffectiveAttackRangeTo(target) * 0.99f;
 
 	return targetPosition - direction * stopDistance;
 }
@@ -54,8 +54,9 @@ void CombatManager::UpdateUnit(Unit& unit, const std::vector<Unit*>& possibleTar
 	}
 
 	const float distance = unit.GetDistanceTo(*nearestTarget);
+	const float effectiveAttackRange = unit.GetEffectiveAttackRangeTo(*nearestTarget);
 
-	if (distance <= unit.GetAttackRange())
+	if (distance <= effectiveAttackRange)
 	{
 		unit.StopMoving();
 		unit.StartAttack(*nearestTarget);

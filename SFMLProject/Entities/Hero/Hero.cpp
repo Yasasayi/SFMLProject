@@ -13,9 +13,11 @@ Hero::Hero(const HeroData& data,
 {
 	unitType = UnitType::Hero; // init unitType
 
+	sprite.setScale({ 2.f, 2.f });
 	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Hero::FrameWidth, Config::Unit::Hero::FrameHeight }));
 	sprite.setOrigin({ Config::Unit::Hero::FrameWidth / 2.f, Config::Unit::Hero::FrameHeight / 2.f });
-
+	
+	effectSprite.setScale({ 2.f, 2.f });
 	effectSprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::Hero::FrameWidth, Config::Unit::Hero::FrameHeight }));
 	effectSprite.setOrigin({ Config::Unit::Hero::FrameWidth / 2.f, Config::Unit::Hero::FrameHeight / 2.f });
 }
@@ -30,7 +32,7 @@ void Hero::UpdateMovement(float deltaTime)
 		return;
 	}
 
-	const float moveDistance = moveSpeed * deltaTime;
+	const float moveDistance = moveSpeed * slowMultiplier * deltaTime;
 
 	if (moveDistance >= distance)
 	{
@@ -42,7 +44,7 @@ void Hero::UpdateMovement(float deltaTime)
 		position += normalizedDirection * moveDistance;
 	}
 
-	sprite.setPosition(position);
+	// sprite.setPosition(position);
 }
 
 void Hero::UpdateAnimation(float deltaTime)
@@ -108,6 +110,11 @@ void Hero::UpdateAnimation(float deltaTime)
 
 void Hero::SetState(State newState)
 {
+	if (state == newState)
+	{
+		return;
+	}
+
 	Unit::SetState(newState);
 
 	sprite.setTextureRect(
@@ -268,4 +275,55 @@ void Hero::UpdateEnteringDungeon()
 	enteringDungeon = false;
 
 	StopMoving();
+}
+
+void Hero::ApplyPoison(int damagePerTick, float duration)
+{
+	poisonDamage = damagePerTick;
+	poisonDuration = duration;
+	poisonTickTimer = 1.f;
+}
+
+void Hero::ApplySlow(float slowAmount, float duration)
+{
+	slowMultiplier = std::clamp(1.f - slowAmount, 0.01f, 1.f);
+	slowDuration = duration;
+}
+
+void Hero::UpdateStatusEffects(float deltaTime)
+{
+	if (!IsAlive())
+	{
+		return;
+	}
+	// poison
+	if (poisonDuration > 0.f)
+	{
+		poisonDuration -= deltaTime;
+		poisonTickTimer -= deltaTime;
+
+		if (poisonTickTimer <= 0.f)
+		{
+			TakeDamage(poisonDamage);
+			poisonTickTimer += 1.f;
+		}
+
+		if (poisonDuration <= 0.f)
+		{
+			poisonDuration = 0.f;
+			poisonDamage = 0;
+			poisonTickTimer = 0.f;
+		}
+	}
+	// slow
+	if (slowDuration > 0.f)
+	{
+		slowDuration -= deltaTime;
+
+		if (slowDuration <= 0.f)
+		{
+			slowDuration = 0.f;
+			slowMultiplier = 1.f;
+		}
+	}
 }

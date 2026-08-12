@@ -1,12 +1,10 @@
 #include <algorithm>
 #include <queue>
 #include <stdexcept>
-#include "Dungeon.h"
-
-// random dungeon generation to debug pathfinding algorithm
 #include <array>
 #include <iostream>
 #include <stack>
+#include "Dungeon.h"
 #include "Utils/Random.h"
 
 Dungeon::Dungeon(int size) : size(size), startRoomPosition({ size - 1, size / 2 }), bossRoomPosition({0, size / 2}), rooms(size, std::vector<Room>(size, Room({0, 0})))
@@ -24,7 +22,7 @@ Dungeon::Dungeon(int size) : size(size), startRoomPosition({ size - 1, size / 2 
 		}
 	}
 
-	GenerateTestDungeon();
+	//GenerateDungeon();
 }
 
 void Dungeon::OpenPassage(sf::Vector2i first, sf::Vector2i second)
@@ -65,154 +63,181 @@ void Dungeon::OpenPassage(sf::Vector2i first, sf::Vector2i second)
 	}
 }
 
-void Dungeon::GenerateTestDungeon()
+void Dungeon::GenerateDungeon()
 {
-	// Open passages for a simple test dungeon layout
-	//// crossroads
-	//OpenPassage({ 2, 1 }, { 1, 1 });
-	//OpenPassage({ 2, 1 }, { 2, 0 });
-	//// dead end
-	//OpenPassage({ 2, 0 }, { 1, 0 });
-	//OpenPassage({ 1, 0 }, { 0, 0 });
-	//// boss room entrance
-	//OpenPassage({ 1, 1 }, { 1, 2 });
-	//OpenPassage({ 1, 2 }, { 0, 2 });
-	//OpenPassage({ 0, 2 }, { 0, 1 });
-
 	if (size != 10)
 	{
 		throw std::logic_error(
-			"GenerateTestDungeon10x10 requires size 10."
+			"GenerateDungeon requires size 10."
 		);
 	}
-
-	// CloseAllPassages();
 
 	startRoomPosition = { 9, 5 };
 	bossRoomPosition = { 0, 5 };
 
-	const int roomCount = GetRoomCount();
+	constexpr int MinPathLength = 25;
+	constexpr int MaxPathLength = 50;
 
-	std::vector<bool> visited(
-		roomCount,
-		false
-	);
+	constexpr int MaxGenerateAttempts = 100;
 
-	std::vector<sf::Vector2i> stack;
-	stack.reserve(roomCount);
-
-	std::mt19937 randomEngine(20260807);
+	std::random_device randomDevice;
+	std::mt19937 randomEngine(randomDevice());
 
 	const std::array<sf::Vector2i, 4> directions{
-		sf::Vector2i{0, -1},
-		sf::Vector2i{0, 1},
-		sf::Vector2i{-1, 0},
-		sf::Vector2i{1, 0}
+		sf::Vector2i{ 0, -1 },
+		sf::Vector2i{ 0, 1 },
+		sf::Vector2i{ -1, 0 },
+		sf::Vector2i{ 1, 0 }
 	};
 
-	stack.push_back(startRoomPosition);
-
-	visited[
-		GetRoomIndex(startRoomPosition)
-	] = true;
-
-	int openedPassageCount = 0;
-
-	while (!stack.empty())
+	for (int attempt = 1; attempt <= MaxGenerateAttempts; ++attempt)
 	{
-		const sf::Vector2i current =
-			stack.back();
+		CloseAllPassages();
 
-		std::vector<sf::Vector2i> candidates;
+		const int roomCount =
+			GetRoomCount();
 
-		for (const sf::Vector2i& direction :
-			directions)
+		std::vector<bool> visited(
+			roomCount,
+			false
+		);
+
+		std::vector<sf::Vector2i> stack;
+
+		stack.reserve(roomCount);
+
+		stack.push_back(startRoomPosition);
+
+		visited[GetRoomIndex(startRoomPosition)] = true;
+
+		int openedPassageCount = 0;
+
+		while (!stack.empty())
 		{
-			const sf::Vector2i neighbor =
-				current + direction;
+			const sf::Vector2i current =
+				stack.back();
 
-			if (!IsValidRoom(neighbor))
+			std::vector<sf::Vector2i>
+				candidates;
+
+			for (const sf::Vector2i& direction : directions)
 			{
+				const sf::Vector2i neighbor = current + direction;
+
+				if (!IsValidRoom(neighbor))
+				{
+					continue;
+				}
+
+				const int neighborIndex =
+					GetRoomIndex(
+						neighbor
+					);
+
+				if (visited[neighborIndex])
+				{
+					continue;
+				}
+
+				candidates.push_back(
+					neighbor
+				);
+			}
+
+			if (candidates.empty())
+			{
+				stack.pop_back();
 				continue;
 			}
 
-			const int neighborIndex =
-				GetRoomIndex(neighbor);
+			std::shuffle(
+				candidates.begin(),
+				candidates.end(),
+				randomEngine
+			);
 
-			if (visited[neighborIndex])
-			{
-				continue;
-			}
+			const sf::Vector2i selected =
+				candidates.front();
 
-			candidates.push_back(neighbor);
+			OpenPassage(
+				current,
+				selected
+			);
+
+			visited[
+				GetRoomIndex(
+					selected
+				)
+			] = true;
+
+			stack.push_back(
+				selected
+			);
+
+			++openedPassageCount;
 		}
 
-		if (candidates.empty())
+		const std::vector<sf::Vector2i>
+			bossPath =
+			findPath(
+				startRoomPosition,
+				bossRoomPosition
+			);
+
+		if (bossPath.empty())
 		{
-			stack.pop_back();
+			std::cout
+				<< "[Dungeon] Attempt "
+				<< attempt
+				<< " failed: no boss path.\n";
+
+			continue;
+		}
+		const int pathLength =
+			static_cast<int>(
+				bossPath.size()
+				) - 1;
+
+		std::cout
+			<< "[Dungeon] Attempt "
+			<< attempt
+			<< " | Boss path length: "
+			<< pathLength
+			<< '\n';
+
+		if (pathLength < MinPathLength || pathLength > MaxPathLength)
+		{
 			continue;
 		}
 
-		std::shuffle(
-			candidates.begin(),
-			candidates.end(),
-			randomEngine
-		);
+		if (!ValidateConnections())
+		{
+			std::cout
+				<< "[Dungeon] Invalid connections. "
+				<< "Regenerating...\n";
 
-		const sf::Vector2i selected =
-			candidates.front();
-
-		OpenPassage(
-			current,
-			selected
-		);
-
-		visited[
-			GetRoomIndex(selected)
-		] = true;
-
-		stack.push_back(selected);
-
-		++openedPassageCount;
+			continue;
+		}
 
 		std::cout
-			<< "Open passage "
+			<< "[Dungeon] Generation success.\n"
+			<< "Path length: "
+			<< pathLength
+			<< '\n'
+			<< "Opened passages: "
 			<< openedPassageCount
-			<< ": ("
-			<< current.x << ", "
-			<< current.y << ") <-> ("
-			<< selected.x << ", "
-			<< selected.y << ")\n";
+			<< '\n'
+			<< "Attempts: "
+			<< attempt
+			<< '\n';
+
+		return;
 	}
 
-	int generatedRoomCount = 0;
-
-	for (const bool isVisited : visited)
-	{
-		if (isVisited)
-		{
-			++generatedRoomCount;
-		}
-	}
-
-	std::cout
-		<< "Generated rooms: "
-		<< generatedRoomCount
-		<< " / "
-		<< roomCount
-		<< '\n';
-
-	std::cout
-		<< "Opened passages: "
-		<< openedPassageCount
-		<< '\n';
-
-	if (!ValidateConnections())
-	{
-		throw std::runtime_error(
-			"Generated test dungeon is not fully connected."
-		);
-	}
+	throw std::runtime_error(
+		"Failed to generate dungeon "
+		"within path length range."
+	);
 }
 
 sf::Vector2f Dungeon::GridToWorld(sf::Vector2i gridPosition) const
@@ -608,7 +633,7 @@ void Dungeon::Render(sf::RenderTarget& target, int hoverX, int hoverY, const sf:
 sf::Vector2f Dungeon::GetBossPosition() const
 {
 	sf::Vector2f position = GetRoomCenter(bossRoomPosition);
-	position.x -= Config::TileSize * 2.f;
+	position.x -= Config::TileSize * 5.f;
 
 	return position;
 }
@@ -616,7 +641,7 @@ sf::Vector2f Dungeon::GetBossPosition() const
 sf::Vector2f Dungeon::GetHeroSpawnPosition() const
 {
 	sf::Vector2f position = GetRoomCenter(startRoomPosition);
-	position.x += Config::TileSize * 2.f;
+	position.x += Config::TileSize * 5.f;
 
 	return position;
 }
@@ -637,8 +662,8 @@ void Dungeon::RenderSpecialRoom(sf::RenderTarget& target, const sf::Texture& her
 			});
 
 		sprite.setScale({
-			specialRoomSize / static_cast<float>(textureSize.x),
-			specialRoomSize / static_cast<float>(textureSize.y)
+			specialRoomSize / static_cast<float>(textureSize.x) * 2.5f,
+			specialRoomSize / static_cast<float>(textureSize.y) * 2.5f
 			});
 
 		sprite.setPosition(GetBossPosition());
@@ -658,12 +683,41 @@ void Dungeon::RenderSpecialRoom(sf::RenderTarget& target, const sf::Texture& her
 			});
 
 		sprite.setScale({
-			specialRoomSize / static_cast<float>(textureSize.x),
-			specialRoomSize / static_cast<float>(textureSize.y)
+			specialRoomSize / static_cast<float>(textureSize.x) * 2.5f,
+			specialRoomSize / static_cast<float>(textureSize.y) * 2.5f
 			});
 
 		sprite.setPosition(GetHeroSpawnPosition());
 
 		target.draw(sprite);
+	}
+}
+
+void Dungeon::ClearDungeon()
+{
+	for (int y = 0; y < size; ++y)
+	{
+		for (int x = 0; x < size; ++x)
+		{
+			Room& room = GetRoom({ x, y });
+
+			room.ClearMonster();
+			room.ClearTrap();
+		}
+	}
+}
+
+void Dungeon::CloseAllPassages()
+{
+	for (int y = 0; y < size; ++y)
+	{
+		for (int x = 0; x < size; ++x)
+		{
+			Room& room = GetRoom({ x, y });
+			room.SetOpenUp(false);
+			room.SetOpenDown(false);
+			room.SetOpenLeft(false);
+			room.SetOpenRight(false);
+		}
 	}
 }

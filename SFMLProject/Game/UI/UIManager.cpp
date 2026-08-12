@@ -7,6 +7,7 @@
 #include "Game/UI/GameOverUI.h"
 #include "Game/UI/InGameHUD.h"
 #include "Game/UI/LoadoutUI.h"
+#include "Game/UI/ShopUI.h"
 
 UIManager::UIManager() {}
 UIManager::~UIManager() = default;
@@ -15,6 +16,8 @@ void UIManager::Initialize(
     const std::string& fontPath,
     const std::vector<std::string>& monsterIds,
     const std::vector<std::string>& trapIds,
+	const MonsterDataLoader& monsterDataLoader,
+	const TrapDataLoader& trapDataLoader,
 	TextureManager& textureManager)
 {
     if (!font.openFromFile(fontPath))
@@ -32,6 +35,7 @@ void UIManager::Initialize(
 	gameOverUI = std::make_unique<GameOverUI>(font);
     inGameHUD = std::make_unique<InGameHUD>(font, monsterIds, trapIds);
 	loadoutUI = std::make_unique<LoadoutUI>(font);
+	shopUI = std::make_unique<ShopUI>(font, monsterDataLoader, trapDataLoader);
 }
 
 void UIManager::Update(
@@ -40,6 +44,9 @@ void UIManager::Update(
     const StageManager& stageManager,
     const CurrencyManager& currencyManager,
 	const RewardManager& rewardManager,
+	const UpgradeManager& upgradeManager,
+	const MonsterDataLoader& monsterDataLoader,
+	const TrapDataLoader& trapDataLoader,
     float gameSpeed,
     bool hasSaveData,
     bool introFastForward)
@@ -64,7 +71,13 @@ void UIManager::Update(
             );
             break;
         case UIScreen::Shop:
-            // shopUI->Update(mousePosition);
+            shopUI->Update(
+                mousePosition,
+                rewardManager,
+                upgradeManager,
+                monsterDataLoader,
+                trapDataLoader
+			);
             break;
         case UIScreen::Loadout:
             loadoutUI->Update(mousePosition);
@@ -94,8 +107,7 @@ std::optional<UIAction> UIManager::HandleMousePressed(sf::Vector2f mousePosition
         case UIScreen::InGame:
             return inGameHUD->HandleMousePressed(mousePosition);
         case UIScreen::Shop:
-            // return shopUI->HandleMousePressed(mousePosition);
-            break;
+            return shopUI->HandleMousePressed(mousePosition);
 		case UIScreen::Loadout:
             return loadoutUI->HandleMousePressed(mousePosition);
         case UIScreen::Reward:
@@ -129,7 +141,7 @@ void UIManager::Render(sf::RenderTarget& target) const
             inGameHUD->Render(target);
             break;
         case UIScreen::Shop:
-            // shopUI->Render(target);
+            shopUI->Render(target);
             break;
 		case UIScreen::Loadout:
             loadoutUI->Render(target);
@@ -212,4 +224,23 @@ const std::vector<std::string>& UIManager::GetSelectedLoadoutTraps() const
 void UIManager::SetInGameLoadout(const std::vector<std::string>& monsterIds, const std::vector<std::string>& trapIds)
 {
 	inGameHUD->SetPlacementIds(monsterIds, trapIds);
+}
+
+std::optional<std::string> UIManager::ConsumeShopMonsterId()
+{
+    if (!shopUI)
+    {
+        return std::nullopt;
+	}
+
+    return shopUI->ConsumeMonsterId();
+}
+
+std::optional<std::string> UIManager::ConsumeShopTrapId()
+{
+    if (!shopUI)
+    {
+        return std::nullopt;
+    }
+    return shopUI->ConsumeTrapId();
 }

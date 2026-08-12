@@ -51,6 +51,8 @@ void Unit::Render(sf::RenderTarget& target) const
 
 void Unit::Update(float deltaTime)
 {
+	UpdateHitEffect(deltaTime);
+
 	if (!IsAlive())
 	{
 		SetState(State::Dead);
@@ -75,6 +77,8 @@ void Unit::Update(float deltaTime)
 
 	UpdateAnimation(deltaTime);
 	UpdateHPBar();
+
+	sprite.setPosition(position + hitShakeOffset);
 }
 
 void Unit::UpdateCooldown(float deltaTime)
@@ -93,6 +97,8 @@ void Unit::TakeDamage(int damage)
 	int calculatedDamage = std::max(1, damage - def);
 
 	hp -= calculatedDamage;
+
+	StartHitEffect();
 
 	if (hp <= 0)
 	{
@@ -235,11 +241,12 @@ void Unit::UpdateHPBar()
 
 	hpBarFill.setSize({ currentWidth, Config::UI::HpBarHeight });
 
-	const sf::Vector2f hpBarPosition = position - sf::Vector2f{ 0.f, Config::UI::HpBarOffsetY };
+	const auto visualSize = GetVisualSize();
+	const float offsetY = visualSize.y * 0.5f + Config::UI::HpBarGap;
+
+	const sf::Vector2f hpBarPosition = position - sf::Vector2f{ 0.f, offsetY };
 
 	hpBarBackground.setPosition(hpBarPosition);
-
-	//hpBarFill.setPosition(hpBarPosition - sf::Vector2f{ (Config::UI::HpBarWidth - currentWidth) / 2.f, 0.f });
 	hpBarFill.setPosition(hpBarPosition);
 }
 
@@ -356,3 +363,78 @@ Unit* Unit::GetAttackTarget() const
 	return attackTarget;
 }
 
+void Unit::StartHitEffect()
+{
+	hitEffectTimer = HitWhiteDuration + HitRedDuration;
+	hitShakeTimer = HitShakeDuration;
+}
+
+void Unit::UpdateHitEffect(float deltaTime)
+{
+	// hit flash effect
+	if (hitEffectTimer > 0.f)
+	{
+		hitEffectTimer -= deltaTime;
+
+		const float redStartTime = HitRedDuration;
+
+		if (hitEffectTimer > redStartTime)
+		{
+			sprite.setColor(sf::Color(255, 255, 180));
+		}
+		else
+		{
+			sprite.setColor(sf::Color(255, 70, 70));
+		}
+
+		if (hitEffectTimer <= 0.f)
+		{
+			hitEffectTimer = 0.f;
+
+			sprite.setColor(sf::Color::White);
+		}
+	}
+	// hit shake effect
+	if (hitShakeTimer > 0.f)
+	{
+		hitShakeTimer -= deltaTime;
+
+		const float progress = hitShakeTimer / HitShakeDuration;
+		const float strength = hitShakeStrength * progress;
+
+		const float direction = static_cast<int>(hitShakeTimer * 100.f) % 2 == 0 ? 1.f : -1.f;
+		
+		hitShakeOffset = { strength * direction, 0.f };
+
+		if (hitShakeTimer <= 0.f)
+		{
+			hitShakeTimer = 0.f;
+			hitShakeOffset = { 0.f, 0.f };
+		}
+	}
+	else
+	{
+		hitShakeOffset = { 0.f, 0.f };
+	}
+}
+
+sf::Vector2f Unit::GetVisualSize() const
+{
+	const sf::FloatRect bounds = sprite.getGlobalBounds();
+	return { bounds.size.x, bounds.size.y };
+}
+
+float Unit::GetVisualRadius() const
+{
+	const sf::Vector2f visualSize = GetVisualSize();
+	constexpr float RadiusRatio = 0.1f;
+
+	return std::min(visualSize.x, visualSize.y) * RadiusRatio;
+}
+
+float Unit::GetEffectiveAttackRangeTo(const Unit& other) const
+{
+	const float effectiveRange = attackRange + GetVisualRadius() + other.GetVisualRadius();
+
+	return effectiveRange;
+}

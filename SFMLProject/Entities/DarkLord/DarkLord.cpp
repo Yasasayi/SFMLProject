@@ -11,11 +11,11 @@ DarkLord::DarkLord(const DarkLordData& data,
 {
 	unitType = UnitType::Villain; // init unitType
 
-	sprite.setScale({ -1.f, 1.f }); // Flip the sprite horizontally
+	sprite.setScale({ -3.f, 3.f }); // Flip the sprite horizontally
 	sprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::DarkLord::FrameWidth, Config::Unit::DarkLord::FrameHeight }));
 	sprite.setOrigin({ Config::Unit::DarkLord::FrameWidth / 2.f, Config::Unit::DarkLord::FrameHeight / 2.f });
 
-	effectSprite.setScale({ -1.f, 1.f }); // Flip the effect sprite horizontally
+	effectSprite.setScale({ -3.f, 3.f }); // Flip the effect sprite horizontally
 	effectSprite.setTextureRect(sf::IntRect({ 0, 0 }, { Config::Unit::DarkLord::FrameWidth, Config::Unit::DarkLord::FrameHeight }));
 	effectSprite.setOrigin({ Config::Unit::DarkLord::FrameWidth / 2.f, Config::Unit::DarkLord::FrameHeight / 2.f });
 }
@@ -88,6 +88,11 @@ void DarkLord::UpdateAnimation(float deltaTime)
 
 void DarkLord::SetState(State newState)
 {
+	if (state == newState)
+	{
+		return;
+	}
+
 	Unit::SetState(newState);
 
 	sprite.setTextureRect(

@@ -11,7 +11,7 @@ private:
 	float zoomLevel = 1.f; // Current zoom level
 
 	static constexpr float minZoom = 0.5f; // Minimum zoom level
-	static constexpr float maxZoom = 3.0f; // Maximum zoom level
+	static constexpr float maxZoom = 5.0f; // Maximum zoom level
 	static constexpr float zoomFactor = 1.1f; // Zoom factor for each zoom action
 
 	sf::FloatRect bounds;

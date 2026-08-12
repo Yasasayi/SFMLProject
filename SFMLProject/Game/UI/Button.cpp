@@ -69,6 +69,9 @@ void Button::Update(sf::Vector2f mousePosition)
         return;
     }
 
+    text.setFillColor(sf::Color::White);
+    background.setFillColor(sf::Color(45, 40, 38, 230));
+
     if (selected)
     {
         background.setOutlineColor(

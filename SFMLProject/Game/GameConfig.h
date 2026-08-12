@@ -37,7 +37,7 @@ namespace Config
 			inline constexpr unsigned int FrameHeight = 96;
 
 			inline constexpr unsigned int IdleFrameCount = 9;
-			inline constexpr unsigned int MoveFrameCount = 6;
+			inline constexpr unsigned int MoveFrameCount = 9;
 
 			inline constexpr float IdleFrameDuration = 0.1f;
 			inline constexpr float MoveFrameDuration = 0.1f;
@@ -47,11 +47,11 @@ namespace Config
 		namespace DarkLord
 		{
 			// edit later
-			inline constexpr unsigned int FrameWidth = 256;
-			inline constexpr unsigned int FrameHeight = 256;
+			inline constexpr unsigned int FrameWidth = 128;
+			inline constexpr unsigned int FrameHeight = 128;
 
 			inline constexpr unsigned int IdleFrameCount = 6;
-			inline constexpr unsigned int MoveFrameCount = 8;
+			inline constexpr unsigned int MoveFrameCount = 6;
 
 			inline constexpr float IdleFrameDuration = 0.1f;
 			inline constexpr float MoveFrameDuration = 0.1f;
@@ -70,8 +70,8 @@ namespace Config
 	// UI
 	namespace UI
 	{
-		inline constexpr float HpBarWidth = 40.f;
-		inline constexpr float HpBarHeight = 4.f;
-		inline constexpr float HpBarOffsetY = 50.f;
+		inline constexpr float HpBarWidth = 60.f;
+		inline constexpr float HpBarHeight = 8.f;
+		inline constexpr float HpBarGap = 8.f;
 	}	
 }

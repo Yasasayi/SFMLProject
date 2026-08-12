@@ -16,7 +16,7 @@ void CameraController::SetCenter(const sf::Vector2f& center)
 
 void CameraController::Update(float deltaTime)
 {
-	sf::Vector2f movement(0.f, 0.f);
+	sf::Vector2f movement = { 0.f, 0.f };
 
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W))
 	{
