@@ -288,3 +288,37 @@ std::vector<sf::Vector2i> ExplorationManager::FindPathToBossRoom(sf::Vector2i st
 
 	return path;
 }
+
+std::optional<sf::Vector2i>
+ExplorationManager::FindReservedExit(
+	sf::Vector2i currentRoom,
+	const Dungeon& dungeon) const
+{
+	const int currentIndex =
+		dungeon.GetRoomIndex(
+			currentRoom
+		);
+
+	for (const int neighborIndex :
+	unexploredNeighbors[currentIndex])
+	{
+		if (roomStates[neighborIndex] !=
+			ExplorationState::Unknown)
+		{
+			continue;
+		}
+
+		if (!IsRoomReserved(
+			neighborIndex))
+		{
+			continue;
+		}
+
+		return
+			dungeon.GetRoomPosition(
+				neighborIndex
+			);
+	}
+
+	return std::nullopt;
+}

@@ -141,7 +141,6 @@
     <ClCompile Include="Game\UI\IntroUI.cpp" />
     <ClCompile Include="Game\UI\LobbyUI.cpp" />
     <ClCompile Include="Game\UI\LoadoutUI.cpp" />
-    <ClCompile Include="Resource\Font\FontManager.cpp" />
     <ClCompile Include="Game\View\CameraController.cpp" />
     <ClCompile Include="Game\Exploration\ExplorationManager.cpp" />
     <ClCompile Include="Game\Combat\CombatManager.cpp" />
@@ -158,7 +157,6 @@
     <ClCompile Include="Entities\Monster\MonsterDataLoader.cpp" />
     <ClCompile Include="Resource\Texture\TextureManager.cpp" />
     <ClCompile Include="Game\Wave\WaveManager.cpp" />
-    <ClCompile Include="Resource\Sound\SoundManager.cpp" />
     <ClCompile Include="Game\Reward\RewardManager.cpp" />
     <ClCompile Include="Game\Stage\StageManager.cpp" />
     <ClCompile Include="Entities\Trap\Trap.cpp" />
@@ -184,7 +182,6 @@
     <ClInclude Include="Game\UI\IntroUI.h" />
     <ClInclude Include="Game\UI\LobbyUI.h" />
     <ClInclude Include="Game\UI\LoadoutUI.h" />
-    <ClInclude Include="Resource\Font\FontManager.h" />
     <ClInclude Include="Game\View\CameraController.h" />
     <ClInclude Include="Game\Exploration\ExplorationManager.h" />
     <ClInclude Include="Game\Combat\CombatManager.h" />
@@ -203,7 +200,6 @@
     <ClInclude Include="Entities\Monster\Monster.h" />
     <ClInclude Include="Entities\Monster\MonsterDataLoader.h" />
     <ClInclude Include="Resource\Texture\TextureManager.h" />
-    <ClInclude Include="Resource\Sound\SoundManager.h" />
     <ClInclude Include="Game\Reward\RewardManager.h" />
     <ClInclude Include="Game\Stage\StageManager.h" />
     <ClInclude Include="Entities\Trap\Trap.h" />

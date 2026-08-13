@@ -718,6 +718,26 @@ void Game::PrepareHeroNavigation(Hero& hero)
 		return;
 	}
 
+	const auto followingRoom =
+		explorationManager.FindReservedExit(
+			roomPosition,
+			dungeon
+		);
+
+	if (followingRoom.has_value())
+	{
+		hero.SetNavigationPath({
+			roomPosition,
+			followingRoom.value()
+			});
+
+		hero.PrepareNextRoom(
+			dungeon
+		);
+
+		return;
+	}
+
 	auto path =
 		explorationManager.FindPathToNearestFrontier(roomPosition, dungeon);
 

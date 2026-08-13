@@ -1,9 +1,9 @@
 {
-    "currentStage": 1,
+    "currentStage": 30,
     "exp": 0,
-    "gold": 0,
-    "level": 1,
-    "monsterUpgradeLevel": 0,
+    "gold": 9988250,
+    "level": 100,
+    "monsterUpgradeLevel": 100,
     "selectedMonsterIds": [
         "slime",
         "goblin",
@@ -13,11 +13,22 @@
         "spike_trap"
     ],
     "unlockedMonsters": [
+        "harpy",
         "slime",
+        "siren",
         "goblin",
-        "imp"
+        "cerberus",
+        "imp",
+        "ice_golem",
+        "orc",
+        "reaper",
+        "lich",
+        "golem",
+        "minotaur"
     ],
     "unlockedTraps": [
-        "spike_trap"
+        "spike_trap",
+        "freeze_trap",
+        "poison_trap"
     ]
 }

@@ -48,5 +48,10 @@ public:
 	std::vector<sf::Vector2i> FindPathToNearestFrontier(sf::Vector2i startRoom, const Dungeon& dungeon) const;
 	std::vector<sf::Vector2i> FindPathToBossRoom(sf::Vector2i startRoom, const Dungeon& dungeon) const;
 	bool HasFoundBossRoom() const;
+	std::optional<sf::Vector2i>
+		FindReservedExit(
+			sf::Vector2i currentRoom,
+			const Dungeon& dungeon
+		) const;
 };
 
