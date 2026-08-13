@@ -8,7 +8,7 @@
 class TextureManager
 {
 private:
-	std::unordered_map<std::string, std::shared_ptr<sf::Texture>> textureMap;
+	std::unordered_map<std::string, std::unique_ptr<sf::Texture>> textureMap;
 public:
 	const sf::Texture& GetTexture(const std::string& texturePath);
 };
